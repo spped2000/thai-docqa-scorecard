@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k4hudMB9AqyVEHnOd1e8bL+mlG7RgBr+OV8QluBQ1uk=' 'sha256-FcL4No4tR6nVA7BfsURprsgaKdufjgKKPu5+pgMgkcA='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Compare numeric answers from two document QA systems. Try a synthetic Thai sales example or score your own CSV locally in your browser.">
+<title>Thai DocQA Scorecard · PreMize</title>
+<style>
+:root{color-scheme:dark;--green:#b1ef3b;--red:#ff947c;--fg:#f2f4eb;--muted:#b6bcad;--line:#343831}
+*{box-sizing:border-box}body{background:#090a09;color:var(--fg);font:16px/1.55 system-ui,"Noto Sans Thai",sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1080px;width:92%;margin:auto;padding-bottom:36px}
+header,.toolbar,.legend,.source,.row,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header,.toolbar,.source{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding:16px 0;font-size:17px;letter-spacing:-.02em}header span{color:var(--green)}
+h1{font-size:clamp(29px,5vw,53px);letter-spacing:-.043em;font-weight:510;line-height:1.12;margin:0 0 10px}
+h2{font-size:20px;margin:0 0 12px;font-weight:560}
+p{margin:5px 0;color:var(--muted)}.toolbar{margin:34px 0 24px}.actions{gap:8px}
+button{border-radius:28px;border:1px solid #484e42;padding:9px 16px;font:500 14px/1.6 system-ui,"Noto Sans Thai",sans-serif;color:var(--fg);background:#161815;cursor:pointer;min-height:44px}
+button:hover{border-color:var(--green)}button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.primary{background:var(--green);color:#0c1004;border-color:var(--green);font-weight:650}
+.source{font-size:14px;color:var(--muted);border-block:1px solid var(--line);padding:12px 0}
+.source strong{color:var(--green);font-weight:530}
+#err{color:var(--red);margin:16px 0}
+button:disabled{opacity:.4;cursor:default}
+#metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding:23px 0}
+.model{padding:19px 23px 23px;border-radius:16px;background:#121410;border:1px solid #2b3028}
+.row{justify-content:space-between;font-size:14px;color:var(--muted)}
+.row strong{font-size:21px;letter-spacing:-.02em;color:var(--fg);font-weight:500}
+.big{font-size:clamp(40px,5vw,58px);font-weight:420;line-height:1.32;letter-spacing:-.045em}
+.model:last-child .big{color:var(--green)}
+.strip{display:flex;height:16px;overflow:hidden;border-radius:4px;background:var(--line);margin:10px 0 14px}
+.ok{background:var(--green)}.bad{background:repeating-linear-gradient(125deg,var(--red) 0 5px,#c15d41 5px 7px)}.hold{background:#919789}
+.legend{font-size:14px;gap:12px;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.insight{display:grid;grid-template-columns:1fr 1.15fr;gap:34px;margin:10px 0 24px}
+.stat{display:flex;align-items:baseline;justify-content:space-between;gap:15px;border-top:1px solid var(--line);padding:10px 0}
+.stat strong{font-size:23px;font-weight:530;white-space:nowrap}
+.stat:first-of-type strong{color:var(--green)}
+.stat:last-of-type strong{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:right;padding:9px;border-bottom:1px solid var(--line);font-weight:500}
+th{font-size:14px;color:var(--muted)}th:first-child{text-align:left}
+.win{background:#202c0e;color:#c7fa71}.loss{color:#ffab95;background:#2c1914}
+details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer;color:var(--fg)}
+code{color:#d4eda6;overflow-wrap:anywhere}pre{white-space:pre-wrap;font-size:14px;background:#121410;padding:12px}
+footer a{color:var(--green);text-underline-offset:3px}footer{font-size:13px;color:var(--muted);margin:16px 0}
+@media(max-width:780px){#metrics,.insight{grid-template-columns:1fr;gap:16px}.toolbar{margin:24px 0}.model{padding:14px 16px}.legend{font-size:13px;gap:6px}.row strong{font-size:18px}.actions{width:100%}button{padding:8px 12px}.actions button{font-size:13px}.insight{gap:22px}th,td{font-size:13px;padding:7px 4px}.source{gap:4px}header{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<header><div>AGICAFET &nbsp; / &nbsp; <span>PreMize</span></div><button id="lang" lang="en">English</button></header>
+<div class="toolbar">
+<div><h1>Thai DocQA Scorecard</h1><p data-th="เทียบคำตอบตัวเลขสองรุ่นกับเฉลยชุดเดียวกัน" data-en="Compare two sets of numeric answers against the same references."></p></div>
+<div class="actions">
+<input id="file" type="file" accept=".csv,text/csv" hidden>
+<button id="open" class="primary" data-th="เลือก CSV" data-en="Open CSV"></button>
+<button id="demo" data-th="ใช้ตัวอย่าง" data-en="Load demo"></button>
+<button id="save" data-th="บันทึก JSON" data-en="Save JSON"></button>
+</div></div>
+<div class="source"><strong id="source" aria-live="polite"></strong><span data-th="คำนวณในเบราว์เซอร์ · ไม่มีการอัปโหลด" data-en="Runs in your browser · No uploads"></span></div>
+<div id="err" role="alert"></div>
+<div id="report">
+<div id="metrics"></div>
+<div class="insight">
+<section><h2 data-th="คำตอบเปลี่ยนไปอย่างไร" data-en="What changed?"></h2>
+<div class="stat"><span data-th="ผลต่างความถูกต้อง" data-en="Accuracy change"></span><strong id="delta"></strong></div>
+<div class="stat"><span data-th="กลับมาตอบถูก" data-en="Newly correct"></span><strong id="gained"></strong></div>
+<div class="stat"><span data-th="คำตอบถูกที่เสียไป" data-en="Previously correct, now lost"></span><strong id="lost"></strong></div>
+</section>
+<section><h2 data-th="จากรุ่นเดิม → รุ่นใหม่" data-en="Baseline → Candidate"></h2><table id="pairs" aria-label="Paired outcomes"></table>
+</section></div>
+</div>
+<details><summary data-th="รูปแบบ CSV และวิธีคิดคะแนน" data-en="CSV format and scoring"></summary>
+<pre><code>id,expected,baseline,candidate
+jan,12 ล้านบาท,12000000 THB,12 ล้านบาท
+feb,8.4 ล้านบาท,12 ล้านบาท,"8,400,000 บาท"
+change,-30%,WITHHELD,−๓๐%</code></pre>
+<p data-th="หนึ่งแถวต่อหนึ่งข้อที่มีเฉลยเป็นตัวเลข ใช้รหัสที่ไม่ระบุตัวบุคคล และระบุ WITHHELD สำหรับข้อที่ไม่ได้ส่งคำตอบ ระบบเทียบค่ากับหน่วยแบบตรงกัน จึงต้องระบุหน่วยทั้งสองฝั่ง" data-en="Use one row per answerable numeric case, anonymous IDs and WITHHELD for an answer that was not delivered. Supply matching units on both sides."></p>
+<p data-th="ความถูกต้องหลักนับทุกข้อ ความถูกต้องเฉพาะที่ตอบจะตัดข้องดตอบออก สัดส่วนที่ตอบคือจำนวนคำตอบที่ส่งหารด้วยจำนวนข้อทั้งหมด เครื่องมือนี้ไม่ตรวจหน้าอ้างอิงหรืออ่าน PDF" data-en="Overall accuracy counts all cases. Answered-only accuracy excludes withheld answers. Coverage is the fraction answered. This tool does not read PDFs or verify citations."></p>
+<button id="sample" data-th="ดาวน์โหลดตัวอย่าง CSV" data-en="Download sample CSV"></button></details>
+<footer><span data-th="ตัวอย่างเป็นข้อมูลสมมติ · ไฟล์ JSON มีเฉพาะสถิติรวม กรุณาตรวจความเหมาะสมก่อนแชร์" data-en="The demo is synthetic. JSON exports contain aggregate statistics only. Review them before sharing."></span> · <a href="https://github.com/spped2000/thai-docqa-scorecard" rel="noreferrer noopener" target="_blank">GitHub ↗</a></footer>
+<noscript>Enable JavaScript to run the local evaluator.</noscript>
+</main>
+<script>/* Standalone evaluator for structured numeric answers. Works in Node and browsers. */
+'use strict';
+
+const scorecard = (() => {
+  const MAX_BYTES = 2 * 1024 * 1024;
+  const MAX_ROWS = 10000;
+  const states = ['correct', 'wrong', 'withheld'];
+  const suffixes = new Map([
+    ['', ['number', 0]], ['%', ['percent', 0]], ['บาท', ['THB', 0]],
+    ['THB', ['THB', 0]], ['พันบาท', ['THB', 3]], ['ล้านบาท', ['THB', 6]]
+  ]);
+
+  // Normalize decimal strings exactly, including integers outside the JS safe range.
+  function normalize(value) {
+    if (typeof value !== 'string' || value.length > 128) throw Error('Invalid number');
+    const s = value.trim().replace(/[๐-๙]/gu, c => String(c.charCodeAt(0) - 0x0e50))
+      .replace(/^−/u, '-');
+    const m = /^([+-]?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?[ \t]*(%|บาท|พันบาท|ล้านบาท|THB)?$/iu.exec(s);
+    if (!m) throw Error('Invalid number');
+    const [unit, power] = suffixes.get((m[4] || '').toUpperCase());
+    const fraction = m[3] || '';
+    const digits = (m[2].replace(/,/g, '') + fraction).replace(/^0+/, '');
+    if (!digits) return unit + '/0';
+    const core = digits.replace(/0+$/, '');
+    const exp = power - fraction.length + digits.length - core.length;
+    return [unit, m[1] === '-' ? '-' : '+', core, exp].join('/');
+  }
+
+  // One record per line. Every field can be quoted. A doubled quote escapes a quote.
+  function fields(s, line) {
+    const result = [];
+    let field = '', state = 'start';
+    const bad = () => { throw Error('Invalid CSV at line ' + line); };
+    for (const c of s) {
+      if (state === 'quoted') {
+        if (c === '"') state = 'closed';
+        else field += c;
+      } else if (c === ',') {
+        result.push(field.trim());
+        field = ''; state = 'start';
+        if (result.length > 3) bad();
+      } else if (c === '"' && state === 'start') {
+        state = 'quoted';
+      } else if (c === '"' && state === 'closed') {
+        state = 'quoted'; field += '"';
+      } else if (state === 'closed' || c === '"') bad();
+      else {
+        field += c; state = 'plain';
+      }
+    }
+    if (state === 'quoted') bad();
+    result.push(field.trim());
+    if (result.length !== 4) bad();
+    return result;
+  }
+
+  const pct = (a, n) => n ? Math.round(a * 10000 / n) / 100 : null;
+  const counts = () => ({correct: 0, wrong: 0, withheld: 0});
+  function metrics(c) {
+    const answered = c.correct + c.wrong;
+    const n = answered + c.withheld;
+    return {...c, accuracy_all_pct: pct(c.correct, n),
+      accuracy_answered_pct: pct(c.correct, answered), coverage_pct: pct(answered, n)};
+  }
+
+  function evaluate(csv) {
+    if (typeof csv !== 'string' || new TextEncoder().encode(csv).length > MAX_BYTES)
+      throw Error('Expected a UTF-8 CSV up to 2 MiB');
+    const rows = csv.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/);
+    while (rows.length && !rows.at(-1).trim()) rows.pop();
+    const columns = ['id', 'expected', 'baseline', 'candidate'];
+    if (!rows.length || fields(rows[0], 1).some((x, i) => x !== columns[i]))
+      throw Error('Header must be id,expected,baseline,candidate');
+    const n = rows.length - 1;
+    if (n < 1 || n > MAX_ROWS) throw Error('Expected 1 to 10000 cases');
+    const ids = new Set(), baseline = counts(), candidate = counts();
+    const transitions = Object.fromEntries(states.map(s => [s, counts()]));
+    for (let i = 1; i <= n; i++) {
+      const line = i + 1;
+      const r = fields(rows[i], line);
+      if (!r[0] || r[0].length > 128 || ids.has(r[0]) || /[\u0000-\u001f\uFFFD]/u.test(r[0]))
+        throw Error('Invalid or duplicate ID at line ' + line);
+      ids.add(r[0]);
+      const amount = j => {
+        try { return normalize(r[j]); }
+        catch { throw Error('Invalid ' + columns[j] + ' at line ' + line); }
+      };
+      const expected = amount(1);
+      const grade = j => r[j] === 'WITHHELD' ? 'withheld' :
+        (amount(j) === expected ? 'correct' : 'wrong');
+      const a = grade(2), b = grade(3);
+      baseline[a]++; candidate[b]++; transitions[a][b]++;
+    }
+    return {n, baseline: metrics(baseline), candidate: metrics(candidate),
+      delta_correct: candidate.correct - baseline.correct,
+      delta_accuracy_pp: pct(candidate.correct - baseline.correct, n),
+      lost_correct: transitions.correct.wrong + transitions.correct.withheld,
+      gained_correct: transitions.wrong.correct + transitions.withheld.correct, transitions};
+  }
+
+  function decode(bytes) {
+    if (bytes.byteLength > MAX_BYTES) throw Error('CSV exceeds 2 MiB');
+    try { return new TextDecoder('utf-8', {fatal:true}).decode(bytes); }
+    catch { throw Error('Please export CSV as UTF-8'); }
+  }
+  return {evaluate, normalize, decode, MAX_BYTES};
+})();
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = scorecard;
+  if (require.main === module) {
+    const args = process.argv.slice(2);
+    const gate = args[0] === '--fail-on-regression';
+    if (gate) args.shift();
+    if (args.length !== 1 || args[0] === '--help') {
+      console.error('Usage: node scorecard.js [--fail-on-regression] results.csv');
+      process.exitCode = args[0] === '--help' ? 0 : 2;
+    } else {
+      try {
+        const fs = require('node:fs');
+        const meta = fs.statSync(args[0]);
+        if (!meta.isFile() || meta.size > scorecard.MAX_BYTES)
+          throw Error('Expected a CSV file up to 2 MiB');
+        const report = scorecard.evaluate(scorecard.decode(fs.readFileSync(args[0])));
+        console.log(JSON.stringify(report, null, 2));
+        if (gate && report.lost_correct) process.exitCode = 1;
+      } catch (e) {
+        console.error(e.code ? 'Unable to read the input file' : e.message);
+        process.exitCode = 2;
+      }
+    }
+  }
+}
+</script>
+<script>'use strict';
+const $ = id => document.getElementById(id);
+const demoCSV = "id,expected,baseline,candidate\nsales-jan,12 ล้านบาท,12000000 THB,12 ล้านบาท\nsales-feb,8.4 ล้านบาท,12 ล้านบาท,\"8,400,000 บาท\"\nchange,-30%,0%,−๓๐%\nsales-ytd,20.4 ล้านบาท,20.4 ล้านบาท,20400 พันบาท\nreturns,๒๐,20,20\nvat,7%,7%,7%\nunits,1250,WITHHELD,\"1,250\"\nbalance,-4.2 ล้านบาท,4.2 ล้านบาท,WITHHELD\norders,108,108,108\nzero,0 บาท,0 THB,0 บาท\nmargin,23.4%,23.4%,WITHHELD\nbudget,5 ล้านบาท,5 บาท,5 พันบาท\n";
+let th = true;
+let demo = true;
+let report = scorecard.evaluate(demoCSV);
+let runId = 0;
+const text = (a,b) => th ? a : b;
+const pct = v => v === null ? '—' : v.toFixed(2) + '%';
+const types = ['correct','wrong','withheld'];
+function labels() {
+  return th ? ['ถูก','ผิด','งดตอบ'] : ['Correct','Wrong','Withheld'];
+}
+function el(type, value, className) {
+  const item = document.createElement(type);
+  if (value != null) item.textContent = value;
+  if (className) item.className = className;
+  return item;
+}
+function metricCard(result, title) {
+  const card = el('section', null, 'model');
+  const head = el('div', null, 'row');
+  head.append(el('strong',title),el('span',result.correct+' / '+report.n+text(' ข้อถูก',' correct')));
+  const strip = el('div',null,'strip');
+  const key = el('div',null,'legend');
+  types.forEach((state,i) => {
+    const group = ['ok','bad','hold'][i];
+    const segment = el('span',null,group);
+    segment.style.width = 100*result[state]/report.n+'%';
+    strip.append(segment);
+    const label = el('span',result[state]+' '+labels()[i]);
+    label.prepend(el('i',null,group));
+    key.append(label);
+  });
+  card.append(head,el('div',pct(result.accuracy_all_pct),'big'),strip,key);
+  for (const [name,value] of [
+    [text('ถูกเฉพาะข้อที่ตอบ','Answered-only accuracy'),result.accuracy_answered_pct],
+    [text('สัดส่วนที่ตอบ','Coverage'),result.coverage_pct]]) {
+    const row = el('div',null,'row');
+    row.append(el('span',name),el('span',pct(value)));
+    card.append(row);
+  }
+  return card;
+}
+function render() {
+  document.documentElement.lang = th ? 'th' : 'en';
+  $('lang').textContent = text('English','ภาษาไทย');
+  $('lang').lang = th ? 'en' : 'th';
+  document.querySelectorAll('[data-th]').forEach(node => {
+    node.textContent = text(node.dataset.th,node.dataset.en);
+  });
+  $('report').hidden = !report;
+  $('save').disabled = !report;
+  $('source').textContent = report ? (demo ? text('ตัวอย่างสมมติ','Synthetic example') :
+    text('ข้อมูลของคุณ','Your data')) + ' · ' + report.n + text(' ข้อ',' cases') : '—';
+  if (!report) return;
+  $('metrics').replaceChildren(metricCard(report.baseline,text('รุ่นเดิม','Baseline')),
+    metricCard(report.candidate,text('รุ่นใหม่','Candidate')));
+  const d = report.delta_accuracy_pp;
+  $('delta').textContent = (d>0?'+':'')+d.toFixed(2)+text(' จุด',' pp');
+  $('lost').textContent = report.lost_correct;
+  $('gained').textContent = report.gained_correct;
+  const head = el('tr');
+  for (const name of [text('เดิม ↓ ใหม่ →','From ↓ To →'),...labels()]) {
+    const cell=el('th',name); cell.scope='col'; head.append(cell);
+  }
+  $('pairs').replaceChildren(head);
+  types.forEach((s,i) => {
+    const row = el('tr');
+    const title = el('th',labels()[i]); title.scope='row'; row.append(title);
+    types.forEach((next,j) => {
+      const count=report.transitions[s][next];
+      const style = count && i!==j ? (i===0?'loss':j===0?'win':'') : '';
+      row.append(el('td',count,style));
+    });
+    $('pairs').append(row);
+  });
+}
+function download(name, type, data) {
+  const link=el('a');
+  link.href = URL.createObjectURL(new Blob([data],{type}));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+}
+$('lang').onclick = () => { th=!th; render(); };
+$('open').onclick = () => $('file').click();
+$('save').onclick = () => {
+  if (report) download('docqa-'+(demo?'demo':'results')+'.json','application/json',
+    JSON.stringify({...report, synthetic_demo:demo},null,2));
+};
+$('sample').onclick = () => download('sales.csv','text/csv;charset=utf-8','\uFEFF'+demoCSV);
+$('demo').onclick = () => {
+  runId++; demo=true; report=scorecard.evaluate(demoCSV); $('err').textContent=''; render();
+};
+$('file').onchange = async event => {
+  const file=event.target.files[0];
+  event.target.value='';
+  if(!file) return;
+  const run=++runId;
+  demo=false; report=null; $('err').textContent=''; render();
+  try {
+    if(file.size>scorecard.MAX_BYTES) throw Error('CSV exceeds 2 MiB');
+    const bytes=await file.arrayBuffer();
+    if(run!==runId) return;
+    report=scorecard.evaluate(scorecard.decode(bytes));
+  } catch(error) {
+    if(run!==runId) return;
+    $('err').textContent = text('ตรวจไฟล์ CSV อีกครั้ง · ','Check your CSV · ')+
+      (error instanceof DOMException ? 'Unable to read file' : error.message);
+  }
+  render();
+};
+render();
+</script>
+</body>
+</html>

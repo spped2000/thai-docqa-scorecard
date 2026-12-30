@@ -1,0 +1,114 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const demoCSV = "id,expected,baseline,candidate\nsales-jan,12 ล้านบาท,12000000 THB,12 ล้านบาท\nsales-feb,8.4 ล้านบาท,12 ล้านบาท,\"8,400,000 บาท\"\nchange,-30%,0%,−๓๐%\nsales-ytd,20.4 ล้านบาท,20.4 ล้านบาท,20400 พันบาท\nreturns,๒๐,20,20\nvat,7%,7%,7%\nunits,1250,WITHHELD,\"1,250\"\nbalance,-4.2 ล้านบาท,4.2 ล้านบาท,WITHHELD\norders,108,108,108\nzero,0 บาท,0 THB,0 บาท\nmargin,23.4%,23.4%,WITHHELD\nbudget,5 ล้านบาท,5 บาท,5 พันบาท\n";
+let th = true;
+let demo = true;
+let report = scorecard.evaluate(demoCSV);
+let runId = 0;
+const text = (a,b) => th ? a : b;
+const pct = v => v === null ? '—' : v.toFixed(2) + '%';
+const types = ['correct','wrong','withheld'];
+function labels() {
+  return th ? ['ถูก','ผิด','งดตอบ'] : ['Correct','Wrong','Withheld'];
+}
+function el(type, value, className) {
+  const item = document.createElement(type);
+  if (value != null) item.textContent = value;
+  if (className) item.className = className;
+  return item;
+}
+function metricCard(result, title) {
+  const card = el('section', null, 'model');
+  const head = el('div', null, 'row');
+  head.append(el('strong',title),el('span',result.correct+' / '+report.n+text(' ข้อถูก',' correct')));
+  const strip = el('div',null,'strip');
+  const key = el('div',null,'legend');
+  types.forEach((state,i) => {
+    const group = ['ok','bad','hold'][i];
+    const segment = el('span',null,group);
+    segment.style.width = 100*result[state]/report.n+'%';
+    strip.append(segment);
+    const label = el('span',result[state]+' '+labels()[i]);
+    label.prepend(el('i',null,group));
+    key.append(label);
+  });
+  card.append(head,el('div',pct(result.accuracy_all_pct),'big'),strip,key);
+  for (const [name,value] of [
+    [text('ถูกเฉพาะข้อที่ตอบ','Answered-only accuracy'),result.accuracy_answered_pct],
+    [text('สัดส่วนที่ตอบ','Coverage'),result.coverage_pct]]) {
+    const row = el('div',null,'row');
+    row.append(el('span',name),el('span',pct(value)));
+    card.append(row);
+  }
+  return card;
+}
+function render() {
+  document.documentElement.lang = th ? 'th' : 'en';
+  $('lang').textContent = text('English','ภาษาไทย');
+  $('lang').lang = th ? 'en' : 'th';
+  document.querySelectorAll('[data-th]').forEach(node => {
+    node.textContent = text(node.dataset.th,node.dataset.en);
+  });
+  $('report').hidden = !report;
+  $('save').disabled = !report;
+  $('source').textContent = report ? (demo ? text('ตัวอย่างสมมติ','Synthetic example') :
+    text('ข้อมูลของคุณ','Your data')) + ' · ' + report.n + text(' ข้อ',' cases') : '—';
+  if (!report) return;
+  $('metrics').replaceChildren(metricCard(report.baseline,text('รุ่นเดิม','Baseline')),
+    metricCard(report.candidate,text('รุ่นใหม่','Candidate')));
+  const d = report.delta_accuracy_pp;
+  $('delta').textContent = (d>0?'+':'')+d.toFixed(2)+text(' จุด',' pp');
+  $('lost').textContent = report.lost_correct;
+  $('gained').textContent = report.gained_correct;
+  const head = el('tr');
+  for (const name of [text('เดิม ↓ ใหม่ →','From ↓ To →'),...labels()]) {
+    const cell=el('th',name); cell.scope='col'; head.append(cell);
+  }
+  $('pairs').replaceChildren(head);
+  types.forEach((s,i) => {
+    const row = el('tr');
+    const title = el('th',labels()[i]); title.scope='row'; row.append(title);
+    types.forEach((next,j) => {
+      const count=report.transitions[s][next];
+      const style = count && i!==j ? (i===0?'loss':j===0?'win':'') : '';
+      row.append(el('td',count,style));
+    });
+    $('pairs').append(row);
+  });
+}
+function download(name, type, data) {
+  const link=el('a');
+  link.href = URL.createObjectURL(new Blob([data],{type}));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+}
+$('lang').onclick = () => { th=!th; render(); };
+$('open').onclick = () => $('file').click();
+$('save').onclick = () => {
+  if (report) download('docqa-'+(demo?'demo':'results')+'.json','application/json',
+    JSON.stringify({...report, synthetic_demo:demo},null,2));
+};
+$('sample').onclick = () => download('sales.csv','text/csv;charset=utf-8','\uFEFF'+demoCSV);
+$('demo').onclick = () => {
+  runId++; demo=true; report=scorecard.evaluate(demoCSV); $('err').textContent=''; render();
+};
+$('file').onchange = async event => {
+  const file=event.target.files[0];
+  event.target.value='';
+  if(!file) return;
+  const run=++runId;
+  demo=false; report=null; $('err').textContent=''; render();
+  try {
+    if(file.size>scorecard.MAX_BYTES) throw Error('CSV exceeds 2 MiB');
+    const bytes=await file.arrayBuffer();
+    if(run!==runId) return;
+    report=scorecard.evaluate(scorecard.decode(bytes));
+  } catch(error) {
+    if(run!==runId) return;
+    $('err').textContent = text('ตรวจไฟล์ CSV อีกครั้ง · ','Check your CSV · ')+
+      (error instanceof DOMException ? 'Unable to read file' : error.message);
+  }
+  render();
+};
+render();

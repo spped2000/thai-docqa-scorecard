@@ -1,0 +1,18 @@
+# Only intentional source files and synthetic examples belong here.
+*
+!/.gitignore
+!/README.md
+!/README.th.md
+!/DATA.md
+!/index.html
+!/scorecard.js
+!/ui.js
+!/test.cjs
+!/standalone.cjs
+!/scorecard-offline.html
+!/docs/
+!/docs/example.png
+!/examples/
+!/examples/sales.csv
+!/examples/results.json
+!/.nojekyll

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Compare numeric answers from two document QA systems. Try a synthetic Thai sales example or score your own CSV locally in your browser.">
+<title>Thai DocQA Scorecard · PreMize</title>
+<style>
+:root{color-scheme:dark;--green:#b1ef3b;--red:#ff947c;--fg:#f2f4eb;--muted:#b6bcad;--line:#343831}
+*{box-sizing:border-box}body{background:#090a09;color:var(--fg);font:16px/1.55 system-ui,"Noto Sans Thai",sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1080px;width:92%;margin:auto;padding-bottom:36px}
+header,.toolbar,.legend,.source,.row,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header,.toolbar,.source{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding:16px 0;font-size:17px;letter-spacing:-.02em}header span{color:var(--green)}
+h1{font-size:clamp(29px,5vw,53px);letter-spacing:-.043em;font-weight:510;line-height:1.12;margin:0 0 10px}
+h2{font-size:20px;margin:0 0 12px;font-weight:560}
+p{margin:5px 0;color:var(--muted)}.toolbar{margin:34px 0 24px}.actions{gap:8px}
+button{border-radius:28px;border:1px solid #484e42;padding:9px 16px;font:500 14px/1.6 system-ui,"Noto Sans Thai",sans-serif;color:var(--fg);background:#161815;cursor:pointer;min-height:44px}
+button:hover{border-color:var(--green)}button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.primary{background:var(--green);color:#0c1004;border-color:var(--green);font-weight:650}
+.source{font-size:14px;color:var(--muted);border-block:1px solid var(--line);padding:12px 0}
+.source strong{color:var(--green);font-weight:530}
+#err{color:var(--red);margin:16px 0}
+button:disabled{opacity:.4;cursor:default}
+#metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding:23px 0}
+.model{padding:19px 23px 23px;border-radius:16px;background:#121410;border:1px solid #2b3028}
+.row{justify-content:space-between;font-size:14px;color:var(--muted)}
+.row strong{font-size:21px;letter-spacing:-.02em;color:var(--fg);font-weight:500}
+.big{font-size:clamp(40px,5vw,58px);font-weight:420;line-height:1.32;letter-spacing:-.045em}
+.model:last-child .big{color:var(--green)}
+.strip{display:flex;height:16px;overflow:hidden;border-radius:4px;background:var(--line);margin:10px 0 14px}
+.ok{background:var(--green)}.bad{background:repeating-linear-gradient(125deg,var(--red) 0 5px,#c15d41 5px 7px)}.hold{background:#919789}
+.legend{font-size:14px;gap:12px;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.insight{display:grid;grid-template-columns:1fr 1.15fr;gap:34px;margin:10px 0 24px}
+.stat{display:flex;align-items:baseline;justify-content:space-between;gap:15px;border-top:1px solid var(--line);padding:10px 0}
+.stat strong{font-size:23px;font-weight:530;white-space:nowrap}
+.stat:first-of-type strong{color:var(--green)}
+.stat:last-of-type strong{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:right;padding:9px;border-bottom:1px solid var(--line);font-weight:500}
+th{font-size:14px;color:var(--muted)}th:first-child{text-align:left}
+.win{background:#202c0e;color:#c7fa71}.loss{color:#ffab95;background:#2c1914}
+details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer;color:var(--fg)}
+code{color:#d4eda6;overflow-wrap:anywhere}pre{white-space:pre-wrap;font-size:14px;background:#121410;padding:12px}
+footer a{color:var(--green);text-underline-offset:3px}footer{font-size:13px;color:var(--muted);margin:16px 0}
+@media(max-width:780px){#metrics,.insight{grid-template-columns:1fr;gap:16px}.toolbar{margin:24px 0}.model{padding:14px 16px}.legend{font-size:13px;gap:6px}.row strong{font-size:18px}.actions{width:100%}button{padding:8px 12px}.actions button{font-size:13px}.insight{gap:22px}th,td{font-size:13px;padding:7px 4px}.source{gap:4px}header{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<header><div>AGICAFET &nbsp; / &nbsp; <span>PreMize</span></div><button id="lang" lang="en">English</button></header>
+<div class="toolbar">
+<div><h1>Thai DocQA Scorecard</h1><p data-th="เทียบคำตอบตัวเลขสองรุ่นกับเฉลยชุดเดียวกัน" data-en="Compare two sets of numeric answers against the same references."></p></div>
+<div class="actions">
+<input id="file" type="file" accept=".csv,text/csv" hidden>
+<button id="open" class="primary" data-th="เลือก CSV" data-en="Open CSV"></button>
+<button id="demo" data-th="ใช้ตัวอย่าง" data-en="Load demo"></button>
+<button id="save" data-th="บันทึก JSON" data-en="Save JSON"></button>
+</div></div>
+<div class="source"><strong id="source" aria-live="polite"></strong><span data-th="คำนวณในเบราว์เซอร์ · ไม่มีการอัปโหลด" data-en="Runs in your browser · No uploads"></span></div>
+<div id="err" role="alert"></div>
+<div id="report">
+<div id="metrics"></div>
+<div class="insight">
+<section><h2 data-th="คำตอบเปลี่ยนไปอย่างไร" data-en="What changed?"></h2>
+<div class="stat"><span data-th="ผลต่างความถูกต้อง" data-en="Accuracy change"></span><strong id="delta"></strong></div>
+<div class="stat"><span data-th="กลับมาตอบถูก" data-en="Newly correct"></span><strong id="gained"></strong></div>
+<div class="stat"><span data-th="คำตอบถูกที่เสียไป" data-en="Previously correct, now lost"></span><strong id="lost"></strong></div>
+</section>
+<section><h2 data-th="จากรุ่นเดิม → รุ่นใหม่" data-en="Baseline → Candidate"></h2><table id="pairs" aria-label="Paired outcomes"></table>
+</section></div>
+</div>
+<details><summary data-th="รูปแบบ CSV และวิธีคิดคะแนน" data-en="CSV format and scoring"></summary>
+<pre><code>id,expected,baseline,candidate
+jan,12 ล้านบาท,12000000 THB,12 ล้านบาท
+feb,8.4 ล้านบาท,12 ล้านบาท,"8,400,000 บาท"
+change,-30%,WITHHELD,−๓๐%</code></pre>
+<p data-th="หนึ่งแถวต่อหนึ่งข้อที่มีเฉลยเป็นตัวเลข ใช้รหัสที่ไม่ระบุตัวบุคคล และระบุ WITHHELD สำหรับข้อที่ไม่ได้ส่งคำตอบ ระบบเทียบค่ากับหน่วยแบบตรงกัน จึงต้องระบุหน่วยทั้งสองฝั่ง" data-en="Use one row per answerable numeric case, anonymous IDs and WITHHELD for an answer that was not delivered. Supply matching units on both sides."></p>
+<p data-th="ความถูกต้องหลักนับทุกข้อ ความถูกต้องเฉพาะที่ตอบจะตัดข้องดตอบออก สัดส่วนที่ตอบคือจำนวนคำตอบที่ส่งหารด้วยจำนวนข้อทั้งหมด เครื่องมือนี้ไม่ตรวจหน้าอ้างอิงหรืออ่าน PDF" data-en="Overall accuracy counts all cases. Answered-only accuracy excludes withheld answers. Coverage is the fraction answered. This tool does not read PDFs or verify citations."></p>
+<button id="sample" data-th="ดาวน์โหลดตัวอย่าง CSV" data-en="Download sample CSV"></button></details>
+<footer><span data-th="ตัวอย่างเป็นข้อมูลสมมติ · ไฟล์ JSON มีเฉพาะสถิติรวม กรุณาตรวจความเหมาะสมก่อนแชร์" data-en="The demo is synthetic. JSON exports contain aggregate statistics only. Review them before sharing."></span> · <a href="https://github.com/spped2000/thai-docqa-scorecard" rel="noreferrer noopener" target="_blank">GitHub ↗</a></footer>
+<noscript>Enable JavaScript to run the local evaluator.</noscript>
+</main>
+<script src="scorecard.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

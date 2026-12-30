@@ -1,0 +1,13 @@
+id,expected,baseline,candidate
+sales-jan,12 ล้านบาท,12000000 THB,12 ล้านบาท
+sales-feb,8.4 ล้านบาท,12 ล้านบาท,"8,400,000 บาท"
+change,-30%,0%,−๓๐%
+sales-ytd,20.4 ล้านบาท,20.4 ล้านบาท,20400 พันบาท
+returns,๒๐,20,20
+vat,7%,7%,7%
+units,1250,WITHHELD,"1,250"
+balance,-4.2 ล้านบาท,4.2 ล้านบาท,WITHHELD
+orders,108,108,108
+zero,0 บาท,0 THB,0 บาท
+margin,23.4%,23.4%,WITHHELD
+budget,5 ล้านบาท,5 บาท,5 พันบาท

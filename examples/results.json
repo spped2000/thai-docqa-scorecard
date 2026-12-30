@@ -1,0 +1,40 @@
+{
+  "n": 12,
+  "baseline": {
+    "correct": 7,
+    "wrong": 4,
+    "withheld": 1,
+    "accuracy_all_pct": 58.33,
+    "accuracy_answered_pct": 63.64,
+    "coverage_pct": 91.67
+  },
+  "candidate": {
+    "correct": 9,
+    "wrong": 1,
+    "withheld": 2,
+    "accuracy_all_pct": 75,
+    "accuracy_answered_pct": 90,
+    "coverage_pct": 83.33
+  },
+  "delta_correct": 2,
+  "delta_accuracy_pp": 16.67,
+  "lost_correct": 1,
+  "gained_correct": 3,
+  "transitions": {
+    "correct": {
+      "correct": 6,
+      "wrong": 0,
+      "withheld": 1
+    },
+    "wrong": {
+      "correct": 2,
+      "wrong": 1,
+      "withheld": 1
+    },
+    "withheld": {
+      "correct": 1,
+      "wrong": 0,
+      "withheld": 0
+    }
+  }
+}
