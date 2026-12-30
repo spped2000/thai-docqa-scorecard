@@ -1,0 +1,6 @@
+id,expected,baseline,candidate
+opening,"1,250",1250,๑๒๕๐
+received,300,WITHHELD,300
+sold,๘๐,80,WITHHELD
+closing,"1,470",147,1470
+damaged,0,0,2

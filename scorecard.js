@@ -73,7 +73,7 @@ const scorecard = (() => {
       throw Error('Header must be id,expected,baseline,candidate');
     const n = rows.length - 1;
     if (n < 1 || n > MAX_ROWS) throw Error('Expected 1 to 10000 cases');
-    const ids = new Set(), baseline = counts(), candidate = counts();
+    const ids = new Set();
     const transitions = Object.fromEntries(states.map(s => [s, counts()]));
     for (let i = 1; i <= n; i++) {
       const line = i + 1;
@@ -89,7 +89,20 @@ const scorecard = (() => {
       const grade = j => r[j] === 'WITHHELD' ? 'withheld' :
         (amount(j) === expected ? 'correct' : 'wrong');
       const a = grade(2), b = grade(3);
-      baseline[a]++; candidate[b]++; transitions[a][b]++;
+      transitions[a][b]++;
+    }
+    return summarize(transitions);
+  }
+
+  // Shared arithmetic for imported CSVs and the published aggregate counts.
+  function summarize(transitions) {
+    const baseline = counts(), candidate = counts();
+    let n = 0;
+    for (const from of states) for (const to of states) {
+      const count = transitions[from][to];
+      baseline[from] += count;
+      candidate[to] += count;
+      n += count;
     }
     return {n, baseline: metrics(baseline), candidate: metrics(candidate),
       delta_correct: candidate.correct - baseline.correct,
@@ -103,7 +116,16 @@ const scorecard = (() => {
     try { return new TextDecoder('utf-8', {fatal:true}).decode(bytes); }
     catch { throw Error('Please export CSV as UTF-8'); }
   }
-  return {evaluate, normalize, decode, MAX_BYTES};
+  // First answer versus updated version on 153 supplied-page questions.
+  // Only the nine transition counts are bundled. No benchmark rows are required.
+  function benchmark() {
+    return summarize({
+      correct:  {correct:120, wrong:0, withheld:0},
+      wrong:    {correct:28, wrong:1, withheld:4},
+      withheld: {correct:0, wrong:0, withheld:0}
+    });
+  }
+  return {benchmark, evaluate, normalize, decode, MAX_BYTES};
 })();
 
 if (typeof module !== 'undefined' && module.exports) {

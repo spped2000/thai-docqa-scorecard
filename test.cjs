@@ -75,3 +75,25 @@ test('CLI reports results, fails the optional regression gate, rejects invalid i
   assert.equal(run('--fail-on-regression','examples/sales.csv').status,1);
   assert.equal(run('does-not-exist.csv').status,2);
 });
+
+test('published 153-question summary is computed from counts only',()=>{
+  const {benchmark}=require('./scorecard.js');
+  const r=benchmark();
+  assert.equal(r.n,153);
+  assert.deepEqual(r.baseline,{correct:120,wrong:33,withheld:0,accuracy_all_pct:78.43,accuracy_answered_pct:78.43,coverage_pct:100});
+  assert.deepEqual(r.candidate,{correct:148,wrong:1,withheld:4,accuracy_all_pct:96.73,accuracy_answered_pct:99.33,coverage_pct:97.39});
+  assert.equal(r.delta_accuracy_pp,18.30);
+  assert.equal(r.gained_correct,28); assert.equal(r.lost_correct,0);
+  assert.deepEqual(r.transitions.wrong,{correct:28,wrong:1,withheld:4});
+  assert.equal(r.transitions.correct.correct,120);
+  r.transitions.wrong.correct=0;
+  assert.equal(benchmark().transitions.wrong.correct,28);
+});
+for(const [file,old,now] of [['revenue',1,4],['rates',1,4],['stock',3,3]]){
+  test('synthetic CSV '+file+' works in the browser evaluator and CLI',()=>{
+    const csv=fs.readFileSync(path.join(__dirname,'examples',file+'.csv'),'utf8');
+    const r=evaluate(csv);
+    assert.equal(r.n,5); assert.equal(r.baseline.correct,old); assert.equal(r.candidate.correct,now);
+    assert.deepEqual(JSON.parse(run('examples/'+file+'.csv').stdout),r);
+  });
+}

@@ -16,3 +16,10 @@
 !/examples/sales.csv
 !/examples/results.json
 !/.nojekyll
+!/examples/sales.png
+!/examples/revenue.csv
+!/examples/revenue.png
+!/examples/rates.csv
+!/examples/rates.png
+!/examples/stock.csv
+!/examples/stock.png

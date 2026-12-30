@@ -6,19 +6,32 @@ See how many wrong answers became correct, how many were withheld, and how many 
 
 **[Open the live scorecard](https://spped2000.github.io/thai-docqa-scorecard/)** · [ภาษาไทย](README.th.md) · [Sample CSV](examples/sales.csv) · [Example output](examples/results.json)
 
-![Synthetic example of paired evaluation](docs/example.png)
+![PreMize benchmark showing only aggregate data](docs/example.png)
 
 ## Try it in your browser
 
-Use the [live demo](https://spped2000.github.io/thai-docqa-scorecard/) with the synthetic data. For confidential data, [download the project ZIP](https://github.com/spped2000/thai-docqa-scorecard/archive/refs/heads/main.zip), extract it, disconnect from the network and open **scorecard-offline.html** in a modern browser. The file works by itself. A twelve-row synthetic example loads first. Choose **English**, then **Open CSV** to replace it with your own data. **Save JSON** exports aggregate counts and percentages.
+The default view shows [PreMize’s 153-question study](https://agicafet.com/blog/right-page-wrong-sales-figures). The baseline got 120 right (78.43%). The updated version got 148 right (96.73%), delivered one wrong value and withheld four. This view uses aggregate counts only. For confidential data, [download the project ZIP](https://github.com/spped2000/thai-docqa-scorecard/archive/refs/heads/main.zip), extract it, disconnect from the network and open **scorecard-offline.html** in a modern browser. The file works by itself. Choose **English**. Select **Sample · 12 cases** for a synthetic demo or **Open CSV** for your own data. **Save JSON** exports aggregate counts and percentages.
 
 The example includes a February sales figure of 8.4 million baht. The baseline copied January's 12 million. The candidate returned 8,400,000 baht. The evaluator counts this as a correction. Across all twelve examples, three answers improved and one correct answer was lost. The result went from 7 to 9 correct.
 
+## Example files
+
+Choose **See example files** to inspect a screenshot, zoom in, view raw CSV, run a sample or download it.
+
+| Synthetic CSV | Focus | Preview |
+| --- | --- | --- |
+| [Mixed](examples/sales.csv) | 12 examples covering the supported units | [Screenshot](examples/sales.png) |
+| [Sales](examples/revenue.csv) | Baht, thousands and millions | [Screenshot](examples/revenue.png) |
+| [Percentages](examples/rates.csv) | Minus signs, decimals and Thai digits | [Screenshot](examples/rates.png) |
+| [Inventory](examples/stock.csv) | Zero versus a withheld answer | [Screenshot](examples/stock.png) |
+
+![Synthetic sales spreadsheet](examples/revenue.png)
+
 ## Where the data comes from
 
-- **Demo.** We wrote the 12 rows in `examples/sales.csv` specifically for this tool, including the reference values and both prediction columns. The example JSON and screenshot show the output from those rows. The amounts are fictional.
+- **Demo.** We wrote the 12 rows in `examples/sales.csv` specifically for this tool, including the reference values and both prediction columns. The file examples/results.json shows the output from those rows. The amounts are fictional.
 - **Your evaluation.** Pick documents you are allowed to use. Record a reference value, unit and reporting period for each question. Check the source table visually. Use the same questions and evidence for both systems, then place their answers side by side in the CSV. Keep document locations and other sensitive notes in a separate private file.
-- **Published case study.** The PreMize article uses a separate set of 153 questions created by our team from 51 pages of 37 Thai public PDFs. We found these reports through government data catalogs. The scorecard package contains only its own synthetic example. For a starting point, see [public sources](DATA.md).
+- **Published case study.** The PreMize article uses a separate set of 153 questions created by our team from 51 pages of 37 Thai public PDFs. We found these reports through government data catalogs. The package includes aggregate transition counts only for that study. All sample CSVs are synthetic. For a starting point, see [public sources](DATA.md).
 
 The tool compares saved values. It does not run inference or measure device speed.
 
@@ -74,4 +87,4 @@ The browser reads files locally. The evaluator does not make network requests or
 
 The browser and CLI share `scorecard.js`. Open `index.html` alongside `scorecard.js` and `ui.js` during development. After editing, run `node standalone.cjs` to rebuild the single-file browser version. Run `node --test test.cjs` to check scoring and CLI behavior.
 
-This project is a standalone evaluation utility. The sample data is fictional and does not represent measured system performance.
+This project is a standalone evaluation utility. The four sample CSVs are fictional. The separately labelled benchmark shows measured aggregate results.
