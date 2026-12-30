@@ -63,21 +63,18 @@ const scorecard = (() => {
       accuracy_answered_pct: pct(c.correct, answered), coverage_pct: pct(answered, n)};
   }
 
-  function evaluate(csv) {
-    if (typeof csv !== 'string' || new TextEncoder().encode(csv).length > MAX_BYTES)
-      throw Error('Expected a UTF-8 CSV up to 2 MiB');
-    const rows = csv.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/);
-    while (rows.length && !rows.at(-1).trim()) rows.pop();
-    const columns = ['id', 'expected', 'baseline', 'candidate'];
-    if (!rows.length || fields(rows[0], 1).some((x, i) => x !== columns[i]))
-      throw Error('Header must be id,expected,baseline,candidate');
-    const n = rows.length - 1;
+  const columns = ['id','expected','baseline','candidate'];
+  const headerError = 'Header must be id,expected,baseline,candidate';
+  const excelError = 'Cannot read Excel. Use an unencrypted .xlsx or .xls workbook with plain values.';
+
+  // All input types converge here, without rewriting user fields as CSV.
+  function compare(n, getRow, firstLine) {
     if (n < 1 || n > MAX_ROWS) throw Error('Expected 1 to 10000 cases');
     const ids = new Set();
     const transitions = Object.fromEntries(states.map(s => [s, counts()]));
-    for (let i = 1; i <= n; i++) {
-      const line = i + 1;
-      const r = fields(rows[i], line);
+    for (let i = 0; i < n; i++) {
+      const line = i + firstLine;
+      const r = getRow(i,line);
       if (!r[0] || r[0].length > 128 || ids.has(r[0]) || /[\u0000-\u001f\uFFFD]/u.test(r[0]))
         throw Error('Invalid or duplicate ID at line ' + line);
       ids.add(r[0]);
@@ -88,12 +85,138 @@ const scorecard = (() => {
       const expected = amount(1);
       const grade = j => r[j] === 'WITHHELD' ? 'withheld' :
         (amount(j) === expected ? 'correct' : 'wrong');
-      const a = grade(2), b = grade(3);
-      transitions[a][b]++;
+      transitions[grade(2)][grade(3)]++;
     }
     return summarize(transitions);
   }
 
+  function lines(text) {
+    if (typeof text !== 'string' || new TextEncoder().encode(text).length > MAX_BYTES)
+      throw Error('Expected a UTF-8 file up to 2 MiB');
+    const rows = text.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/);
+    while (rows.length && !rows.at(-1).trim()) rows.pop();
+    return rows;
+  }
+  function evaluate(csv) {
+    const rows = lines(csv);
+    if (!rows.length) throw Error(headerError);
+    let header;
+    try { header=fields(rows[0],1); }
+    catch { throw Error(headerError); }
+    if (header.some((x, i) => x !== columns[i])) throw Error(headerError);
+    return compare(rows.length-1, (i,line) => fields(rows[i+1],line), 2);
+  }
+
+  // Convert decimal tokens to fixed point without a floating point round trip.
+  function fixed(value, extra=0) {
+    const m = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(value);
+    if (!m || value.length > 128 || Math.abs(Number(m[4] || 0)) > 128) return '';
+    const digits=m[2]+(m[3] || ''), at=m[2].length + Number(m[4] || 0) + extra;
+    if (at <= 0) return m[1]+'0.'+'0'.repeat(-at)+digits;
+    if (at >= digits.length) return m[1]+digits.padEnd(at,'0');
+    return m[1]+digits.slice(0,at)+'.'+digits.slice(at);
+  }
+
+  // Validate JSON syntax first. Read the four scalar tokens separately to keep
+  // decimal precision, support arbitrary key order and detect duplicate keys.
+  function jsonRow(text,line) {
+    const fail=()=>{throw Error('Invalid JSONL at line '+line+' · expected four unique fields with string or number values');};
+    let obj;
+    try { obj=JSON.parse(text); } catch { fail(); }
+    if (!obj || typeof obj!=='object' || Array.isArray(obj) || Object.keys(obj).length!==4) fail();
+    const token=/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/gy;
+    const result=[];
+    let pos=0;
+    const next=()=>{
+      while (/\s/.test(text[pos]||'')) pos++;
+      token.lastIndex=pos;
+      const hit=token.exec(text);
+      if (!hit) fail();
+      pos=token.lastIndex;
+      return hit[0];
+    };
+    const expect=c=>{
+      while (/\s/.test(text[pos]||'')) pos++;
+      if (text[pos++]!==c) fail();
+    };
+    expect('{');
+    for (let k=0;k<4;k++) {
+      if (k) expect(',');
+      const index=columns.indexOf(JSON.parse(next()));
+      if (index<0 || result[index]!==undefined) fail();
+      expect(':');
+      const raw=next();
+      result[index]=raw.startsWith('"') ? JSON.parse(raw).trim() : fixed(raw);
+    }
+    expect('}');
+    return result;
+  }
+  function evaluateJSONL(text) {
+    const rows=lines(text);
+    return compare(rows.length,(i,line)=>jsonRow(rows[i],line),1);
+  }
+
+  // Bound the declared expanded workbook size before handing the ZIP to the reader.
+  function checkZip(bytes) {
+    const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    const u16=pos=>view.getUint16(pos,true), u32=pos=>view.getUint32(pos,true);
+    let end=bytes.length-22;
+    while (end>=0 && end>=bytes.length-65557 && u32(end)!==0x06054b50) end--;
+    if (end<0 || end<bytes.length-65557 || end+22+u16(end+20)!==bytes.length) throw Error(excelError);
+    const count=u16(end+10);
+    let pos=u32(end+16), expanded=0;
+    if (!count || count>1500 || pos+u32(end+12)!==end) throw Error(excelError);
+    for(let i=0;i<count;i++){
+      if(pos+46>end || u32(pos)!==0x02014b50 || (u16(pos+8)&1)) throw Error(excelError);
+      expanded+=u32(pos+24);
+      if(expanded>24*1024*1024) throw Error('Expanded workbook exceeds 24 MiB');
+      pos+=46+u16(pos+28)+u16(pos+30)+u16(pos+32);
+    }
+    if(pos!==end) throw Error(excelError);
+  }
+
+  function excelValue(xlsx,cell,where) {
+    if (!cell) return '';
+    if (cell.f!==undefined || cell.F) throw Error('Formula in '+where+' · paste values before importing');
+    if (cell.t==='s'||cell.t==='str') return String(cell.v).trim();
+    if (cell.t==='z') return '';
+    if (cell.t!=='n'||!Number.isFinite(cell.v)||xlsx.SSF.is_date(cell.z || 'General'))
+      throw Error('Use text or a number in '+where);
+    const format=(cell.z||'').replace(/"[^"]*"|\\./g,'');
+    if (format.includes('%')) return fixed(String(cell.v),2)+'%';
+    return fixed(String(cell.v));
+  }
+
+  function evaluateExcel(bytes,extension,xlsx) {
+    const isZip=extension==='xlsx';
+    const magic=isZip ? [80,75,3,4] : [208,207,17,224,161,177,26,225];
+    if(!xlsx || magic.some((v,i)=>bytes[i]!==v)) throw Error(excelError);
+    if(isZip) checkZip(bytes);
+    let book;
+    try {
+      book=xlsx.read(bytes,{type:'array',sheets:0,sheetRows:MAX_ROWS+2,
+        cellFormula:true,cellNF:true,cellText:false,cellHTML:false,bookVBA:false});
+    } catch { throw Error(excelError); }
+    const sheet=book.Sheets[book.SheetNames[0]];
+    if(!sheet || !sheet['!ref'] || book.Workbook?.Sheets?.[0]?.Hidden)
+      throw Error('The first worksheet must be visible and contain data');
+    const range=xlsx.utils.decode_range(sheet['!fullref'] || sheet['!ref']);
+    if (range.e.r>MAX_ROWS) throw Error('Expected 1 to 10000 cases');
+    if(range.s.r!==0 || range.s.c!==0 || range.e.c!==3) throw Error(headerError);
+    const row=line=>['A','B','C','D'].map(c=>excelValue(xlsx,sheet[c+line],c+line));
+    if (row(1).some((v,i)=>v!==columns[i])) throw Error(headerError);
+    return compare(range.e.r, (i,line)=>row(line), 2);
+  }
+
+  function evaluateFile(filename, data, xlsx) {
+    if(!data || data.byteLength>MAX_BYTES) throw Error('File exceeds 2 MiB');
+    const bytes=data instanceof Uint8Array?data:new Uint8Array(data);
+    const ext=filename.toLowerCase().split('.').pop();
+    if(ext==='csv') return evaluate(decode(bytes));
+    if(ext==='jsonl') return evaluateJSONL(decode(bytes));
+    if(ext==='xlsx'||ext==='xls') return evaluateExcel(bytes,ext,xlsx);
+    throw Error('Choose .csv, .xlsx, .xls or .jsonl');
+  }
   // Shared arithmetic for imported CSVs and the published aggregate counts.
   function summarize(transitions) {
     const baseline = counts(), candidate = counts();
@@ -112,9 +235,9 @@ const scorecard = (() => {
   }
 
   function decode(bytes) {
-    if (bytes.byteLength > MAX_BYTES) throw Error('CSV exceeds 2 MiB');
+    if (bytes.byteLength > MAX_BYTES) throw Error('File exceeds 2 MiB');
     try { return new TextDecoder('utf-8', {fatal:true}).decode(bytes); }
-    catch { throw Error('Please export CSV as UTF-8'); }
+    catch { throw Error('Please export text as UTF-8'); }
   }
   // First answer versus updated version on 153 supplied-page questions.
   // Only the nine transition counts are bundled. No benchmark rows are required.
@@ -125,7 +248,7 @@ const scorecard = (() => {
       withheld: {correct:0, wrong:0, withheld:0}
     });
   }
-  return {benchmark, evaluate, normalize, decode, MAX_BYTES};
+  return {benchmark, evaluate, evaluateFile, evaluateJSONL, normalize, decode, MAX_BYTES};
 })();
 
 if (typeof module !== 'undefined' && module.exports) {
@@ -135,15 +258,16 @@ if (typeof module !== 'undefined' && module.exports) {
     const gate = args[0] === '--fail-on-regression';
     if (gate) args.shift();
     if (args.length !== 1 || args[0] === '--help') {
-      console.error('Usage: node scorecard.js [--fail-on-regression] results.csv');
+      console.error('Usage: node scorecard.js [--fail-on-regression] results.{csv,xlsx,xls,jsonl}');
       process.exitCode = args[0] === '--help' ? 0 : 2;
     } else {
       try {
         const fs = require('node:fs');
         const meta = fs.statSync(args[0]);
         if (!meta.isFile() || meta.size > scorecard.MAX_BYTES)
-          throw Error('Expected a CSV file up to 2 MiB');
-        const report = scorecard.evaluate(scorecard.decode(fs.readFileSync(args[0])));
+          throw Error('Expected a file up to 2 MiB');
+        const xlsx = /\.xlsx?$/i.test(args[0]) ? require('./vendor/xlsx.full.min.js') : null;
+        const report = scorecard.evaluateFile(args[0],fs.readFileSync(args[0]),xlsx);
         console.log(JSON.stringify(report, null, 2));
         if (gate && report.lost_correct) process.exitCode = 1;
       } catch (e) {

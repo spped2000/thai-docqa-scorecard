@@ -1,0 +1,5 @@
+{"id":"jan","expected":"12 ล้านบาท","baseline":"12000000 THB","candidate":"12 ล้านบาท"}
+{"id":"feb","expected":"8.4 ล้านบาท","baseline":"12 ล้านบาท","candidate":"8,400,000 บาท"}
+{"id":"mar","expected":"9000 พันบาท","baseline":"9000 บาท","candidate":"9 ล้านบาท"}
+{"id":"q1","expected":"29.4 ล้านบาท","baseline":"WITHHELD","candidate":"29400000 THB"}
+{"id":"refund","expected":"-2500 บาท","baseline":"2500 บาท","candidate":"WITHHELD"}

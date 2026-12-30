@@ -1,0 +1,5 @@
+{"id":"opening","expected":"1,250","baseline":"1250","candidate":"๑๒๕๐"}
+{"id":"received","expected":"300","baseline":"WITHHELD","candidate":"300"}
+{"id":"sold","expected":"๘๐","baseline":"80","candidate":"WITHHELD"}
+{"id":"closing","expected":"1,470","baseline":"147","candidate":"1470"}
+{"id":"damaged","expected":"0","baseline":"0","candidate":"2"}

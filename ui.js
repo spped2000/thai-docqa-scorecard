@@ -7,6 +7,7 @@ const samples = {
     "thNote": "รวมจำนวน เงิน เปอร์เซ็นต์ และการงดตอบ 12 ข้อ",
     "enNote": "Twelve cases across quantities, currency, percentages and withheld answers.",
     "csv": "id,expected,baseline,candidate\nsales-jan,12 ล้านบาท,12000000 THB,12 ล้านบาท\nsales-feb,8.4 ล้านบาท,12 ล้านบาท,\"8,400,000 บาท\"\nchange,-30%,0%,−๓๐%\nsales-ytd,20.4 ล้านบาท,20.4 ล้านบาท,20400 พันบาท\nreturns,๒๐,20,20\nvat,7%,7%,7%\nunits,1250,WITHHELD,\"1,250\"\nbalance,-4.2 ล้านบาท,4.2 ล้านบาท,WITHHELD\norders,108,108,108\nzero,0 บาท,0 THB,0 บาท\nmargin,23.4%,23.4%,WITHHELD\nbudget,5 ล้านบาท,5 บาท,5 พันบาท\n",
+    "jsonl": "{\"id\":\"sales-jan\",\"expected\":\"12 ล้านบาท\",\"baseline\":\"12000000 THB\",\"candidate\":\"12 ล้านบาท\"}\n{\"id\":\"sales-feb\",\"expected\":\"8.4 ล้านบาท\",\"baseline\":\"12 ล้านบาท\",\"candidate\":\"8,400,000 บาท\"}\n{\"id\":\"change\",\"expected\":\"-30%\",\"baseline\":\"0%\",\"candidate\":\"−๓๐%\"}\n{\"id\":\"sales-ytd\",\"expected\":\"20.4 ล้านบาท\",\"baseline\":\"20.4 ล้านบาท\",\"candidate\":\"20400 พันบาท\"}\n{\"id\":\"returns\",\"expected\":\"๒๐\",\"baseline\":\"20\",\"candidate\":\"20\"}\n{\"id\":\"vat\",\"expected\":\"7%\",\"baseline\":\"7%\",\"candidate\":\"7%\"}\n{\"id\":\"units\",\"expected\":\"1250\",\"baseline\":\"WITHHELD\",\"candidate\":\"1,250\"}\n{\"id\":\"balance\",\"expected\":\"-4.2 ล้านบาท\",\"baseline\":\"4.2 ล้านบาท\",\"candidate\":\"WITHHELD\"}\n{\"id\":\"orders\",\"expected\":\"108\",\"baseline\":\"108\",\"candidate\":\"108\"}\n{\"id\":\"zero\",\"expected\":\"0 บาท\",\"baseline\":\"0 THB\",\"candidate\":\"0 บาท\"}\n{\"id\":\"margin\",\"expected\":\"23.4%\",\"baseline\":\"23.4%\",\"candidate\":\"WITHHELD\"}\n{\"id\":\"budget\",\"expected\":\"5 ล้านบาท\",\"baseline\":\"5 บาท\",\"candidate\":\"5 พันบาท\"}\n",
     "image": "examples/sales.png"
   },
   "revenue": {
@@ -15,6 +16,7 @@ const samples = {
     "thNote": "เปรียบเทียบบาท พันบาท และล้านบาท ตัวเลขที่มีจุลภาคต้องอยู่ในเครื่องหมายคำพูดคู่ เช่น \"8,400,000 บาท\"",
     "enNote": "Compare baht, thousands and millions. Quote cells containing commas, such as \"8,400,000 บาท\".",
     "csv": "id,expected,baseline,candidate\njan,12 ล้านบาท,12000000 THB,12 ล้านบาท\nfeb,8.4 ล้านบาท,12 ล้านบาท,\"8,400,000 บาท\"\nmar,9000 พันบาท,9000 บาท,9 ล้านบาท\nq1,29.4 ล้านบาท,WITHHELD,29400000 THB\nrefund,-2500 บาท,2500 บาท,WITHHELD\n",
+    "jsonl": "{\"id\":\"jan\",\"expected\":\"12 ล้านบาท\",\"baseline\":\"12000000 THB\",\"candidate\":\"12 ล้านบาท\"}\n{\"id\":\"feb\",\"expected\":\"8.4 ล้านบาท\",\"baseline\":\"12 ล้านบาท\",\"candidate\":\"8,400,000 บาท\"}\n{\"id\":\"mar\",\"expected\":\"9000 พันบาท\",\"baseline\":\"9000 บาท\",\"candidate\":\"9 ล้านบาท\"}\n{\"id\":\"q1\",\"expected\":\"29.4 ล้านบาท\",\"baseline\":\"WITHHELD\",\"candidate\":\"29400000 THB\"}\n{\"id\":\"refund\",\"expected\":\"-2500 บาท\",\"baseline\":\"2500 บาท\",\"candidate\":\"WITHHELD\"}\n",
     "image": "examples/revenue.png"
   },
   "rates": {
@@ -23,6 +25,7 @@ const samples = {
     "thNote": "ใช้ % ตามหลังตัวเลข เช่น -30% และ −๓๐% มีค่าเท่ากัน ส่วน 0.12 กับ 12% ใช้หน่วยต่างกัน",
     "enNote": "Use a trailing percent sign. -30% equals −๓๐%. The plain number 0.12 and 12% are scored as different units.",
     "csv": "id,expected,baseline,candidate\nchange,-30%,30%,−๓๐%\ntax,7%,7.0%,7%\ngrowth,๕.๒๕%,5.2%,5.25%\nmargin,12%,0.12,12%\ndiscount,0%,WITHHELD,WITHHELD\n",
+    "jsonl": "{\"id\":\"change\",\"expected\":\"-30%\",\"baseline\":\"30%\",\"candidate\":\"−๓๐%\"}\n{\"id\":\"tax\",\"expected\":\"7%\",\"baseline\":\"7.0%\",\"candidate\":\"7%\"}\n{\"id\":\"growth\",\"expected\":\"๕.๒๕%\",\"baseline\":\"5.2%\",\"candidate\":\"5.25%\"}\n{\"id\":\"margin\",\"expected\":\"12%\",\"baseline\":\"0.12\",\"candidate\":\"12%\"}\n{\"id\":\"discount\",\"expected\":\"0%\",\"baseline\":\"WITHHELD\",\"candidate\":\"WITHHELD\"}\n",
     "image": "examples/rates.png"
   },
   "stock": {
@@ -31,14 +34,17 @@ const samples = {
     "thNote": "เลขไทยและเลขอารบิกใช้ร่วมกันได้ ใส่ WITHHELD เมื่อไม่ได้แสดงคำตอบ และใช้ 0 เมื่อจำนวนเป็นศูนย์",
     "enNote": "Mix Thai and Arabic digits. Use WITHHELD for an answer that was not shown and 0 for a quantity of zero.",
     "csv": "id,expected,baseline,candidate\nopening,\"1,250\",1250,๑๒๕๐\nreceived,300,WITHHELD,300\nsold,๘๐,80,WITHHELD\nclosing,\"1,470\",147,1470\ndamaged,0,0,2\n",
+    "jsonl": "{\"id\":\"opening\",\"expected\":\"1,250\",\"baseline\":\"1250\",\"candidate\":\"๑๒๕๐\"}\n{\"id\":\"received\",\"expected\":\"300\",\"baseline\":\"WITHHELD\",\"candidate\":\"300\"}\n{\"id\":\"sold\",\"expected\":\"๘๐\",\"baseline\":\"80\",\"candidate\":\"WITHHELD\"}\n{\"id\":\"closing\",\"expected\":\"1,470\",\"baseline\":\"147\",\"candidate\":\"1470\"}\n{\"id\":\"damaged\",\"expected\":\"0\",\"baseline\":\"0\",\"candidate\":\"2\"}\n",
     "image": "examples/stock.png"
   }
 };
+const reader = createFileReader(scorecard,'excel-worker.js?v=files1');
 let th = true;
 let current = 'benchmark';
 let selected = 'sales';
 let report = scorecard.benchmark();
 let runId = 0;
+let reason = '';
 const text = (a,b) => th ? a : b;
 const pct = v => v === null ? '—' : v.toFixed(2) + '%';
 const types = ['correct','wrong','withheld'];
@@ -83,6 +89,7 @@ function render() {
   document.querySelectorAll('[data-th]').forEach(node => {
     node.textContent = text(node.dataset.th,node.dataset.en);
   });
+  $('err').textContent = reason ? text('ตรวจไฟล์อีกครั้ง · ','Check your file · ')+importMessage(reason,th) : '';
   $('report').hidden = !report;
   $('save').disabled = !report;
   const real = current === 'benchmark';
@@ -94,7 +101,7 @@ function render() {
   $('context').hidden = !real;
   $('study').href = 'https://agicafet.com/' + (th?'th/':'') + 'blog/right-page-wrong-sales-figures';
   const label = real ? text('ผลทดสอบจริง PreMize','PreMize benchmark') : own ?
-    text('ข้อมูลของคุณ','Your CSV') : text('ตัวอย่างสมมติ','Synthetic sample')+' · '+current+'.csv';
+    text('ข้อมูลของคุณ','Your file') : text('ตัวอย่างสมมติ','Synthetic sample')+' · '+current+'.csv';
   $('source').textContent = report ? label+' · '+report.n+text(' ข้อ',' cases') : '—';
   preview();
   if (!report) return;
@@ -142,9 +149,15 @@ function preview() {
     $('photo').src=s.image;
   }
   $('photo').alt=text('ภาพตารางตัวอย่าง','Spreadsheet preview of')+' '+selected+'.csv';
-  $('filename').textContent=selected+'.csv';
+  $('filename').textContent=text(s.th,s.en)+' · '+(s.csv.trim().split('\n').length-1)+text(' ข้อ',' cases');
   $('note').textContent=text(s.thNote,s.enNote);
   $('raw').textContent=s.csv;
+  $('jsonlines').textContent=s.jsonl;
+  for(const a of document.querySelectorAll('[data-format]')) {
+    const file=selected+'.'+a.dataset.format;
+    a.download=file;
+    a.href=typeof bundledExamples==='undefined' ? 'examples/'+file : bundledExamples[file];
+  }
 }
 $('zoom').onclick = () => {
   $('zoom').setAttribute('aria-pressed',String($('zoom').getAttribute('aria-pressed')!=='true'));
@@ -153,7 +166,7 @@ function preset(id) {
   runId++; current=id;
   report=id==='benchmark'?scorecard.benchmark():scorecard.evaluate(samples[id].csv);
   if(id!=='benchmark') selected=id;
-  $('err').textContent=''; render();
+  reason=''; render();
 }
 for (const button of document.querySelectorAll('[data-file]')){
   button.onclick=()=>{selected=button.dataset.file;preview();};
@@ -164,7 +177,6 @@ $('save').onclick = () => {
   if (report) download('docqa-'+name+'.json','application/json',
     JSON.stringify({...report,synthetic_demo:demo},null,2));
 };
-$('sample').onclick=()=>download(selected+'.csv','text/csv;charset=utf-8','\uFEFF'+samples[selected].csv);
 $('use').onclick=()=>{preset(selected); $('source').focus();};
 $('benchmark').onclick=()=>preset('benchmark');
 $('demo').onclick=()=>preset('sales');
@@ -173,16 +185,14 @@ $('file').onchange = async event => {
   event.target.value='';
   if(!file) return;
   const run=++runId;
-  current='upload'; report=null; $('err').textContent=''; render();
+  current='upload'; report=null; reason=''; render();
   try {
-    if(file.size>scorecard.MAX_BYTES) throw Error('CSV exceeds 2 MiB');
-    const bytes=await file.arrayBuffer();
+    const result=await reader.read(file);
     if(run!==runId) return;
-    report=scorecard.evaluate(scorecard.decode(bytes));
+    report=result;
   } catch(error) {
     if(run!==runId) return;
-    $('err').textContent = text('ตรวจไฟล์ CSV อีกครั้ง · ','Check your CSV · ')+
-      (error instanceof DOMException ? 'Unable to read file' : error.message);
+    reason=error instanceof DOMException ? 'Unable to read file' : error.message;
   }
   render();
 };

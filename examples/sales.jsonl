@@ -1,0 +1,12 @@
+{"id":"sales-jan","expected":"12 ล้านบาท","baseline":"12000000 THB","candidate":"12 ล้านบาท"}
+{"id":"sales-feb","expected":"8.4 ล้านบาท","baseline":"12 ล้านบาท","candidate":"8,400,000 บาท"}
+{"id":"change","expected":"-30%","baseline":"0%","candidate":"−๓๐%"}
+{"id":"sales-ytd","expected":"20.4 ล้านบาท","baseline":"20.4 ล้านบาท","candidate":"20400 พันบาท"}
+{"id":"returns","expected":"๒๐","baseline":"20","candidate":"20"}
+{"id":"vat","expected":"7%","baseline":"7%","candidate":"7%"}
+{"id":"units","expected":"1250","baseline":"WITHHELD","candidate":"1,250"}
+{"id":"balance","expected":"-4.2 ล้านบาท","baseline":"4.2 ล้านบาท","candidate":"WITHHELD"}
+{"id":"orders","expected":"108","baseline":"108","candidate":"108"}
+{"id":"zero","expected":"0 บาท","baseline":"0 THB","candidate":"0 บาท"}
+{"id":"margin","expected":"23.4%","baseline":"23.4%","candidate":"WITHHELD"}
+{"id":"budget","expected":"5 ล้านบาท","baseline":"5 บาท","candidate":"5 พันบาท"}

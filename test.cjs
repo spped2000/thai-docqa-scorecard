@@ -97,3 +97,71 @@ for(const [file,old,now] of [['revenue',1,4],['rates',1,4],['stock',3,3]]){
     assert.deepEqual(JSON.parse(run('examples/'+file+'.csv').stdout),r);
   });
 }
+
+const XLSX=require('./vendor/xlsx.full.min.js');
+const {evaluateFile,evaluateJSONL}=require('./scorecard.js');
+const columns=['id','expected','baseline','candidate'];
+const toBook=(ext, rows, edit) => {
+  const book=XLSX.utils.book_new();
+  const sheet=XLSX.utils.aoa_to_sheet([columns,...rows]);
+  XLSX.utils.book_append_sheet(book,sheet,'Data');
+  if(edit)edit(sheet,book);
+  return XLSX.write(book,{bookType:ext,type:'buffer',compression:true});
+};
+const parse=(ext,bytes)=>evaluateFile('scores.'+ext,bytes,XLSX);
+
+for (const name of ['sales','revenue','rates','stock']) {
+  test(name+' matches across all four formats and CLI',()=>{
+    const read=ext=>fs.readFileSync(path.join(__dirname,'examples',name+'.'+ext));
+    const ref=evaluate(read('csv').toString('utf8'));
+    for(const ext of ['csv','jsonl','xlsx','xls']){
+      assert.deepEqual(parse(ext.toUpperCase(),read(ext)),ref);
+      if(ext!=='csv')assert.deepEqual(JSON.parse(run('examples/'+name+'.'+ext).stdout),ref);
+    }
+  });
+}
+test('JSONL handles a BOM, reordered fields, escaped IDs, decimals and large integers',()=>{
+  const first='{"candidate":"-๓๐%","expected":"−30%","id":"a,\\"b","baseline":"WITHHELD"}';
+  const next='{"expected":9007199254740993,"baseline":9007199254740992,"candidate":"9007199254740993","id":2}';
+  const last='{"expected":-2.5e-4,"candidate":-0.00025,"baseline":"-0.00025","id":3}';
+  const r=evaluateJSONL('\uFEFF'+first+'\r\n'+next+'\n'+last+'\n');
+  assert.equal(r.candidate.correct,3);
+  assert.equal(r.baseline.correct,1);
+  assert.equal(r.baseline.wrong,1);
+});
+test('invalid JSONL rejects arrays, nulls, mixed types, duplicate fields and missing values',()=>{
+  const line='{"id":"a","expected":5,"baseline":4,"candidate":5}';
+  for(const x of ['[1]','null','{}','broken','{"id":2}',line.replace(':5',':null'),line.replace(':5',':[]'),
+    line.replace(':4',':true'),line.replace('{','{"id":2,'),line.replace('{','{"extra":1,'),
+    line+'\n\n'+line, line+'\n'+line])assert.throws(()=>evaluateJSONL(x));
+  assert.throws(()=>evaluateJSONL(line+'\nsecret text'),e=>e.message.includes('line 2')&&!e.message.includes('secret'));
+});
+for(const ext of ['xlsx','xls']){
+  test(ext+' preserves percentage formatting, Thai and numeric values',()=>{
+    const data=toBook(ext,[['a',0.29,'29%',0.29],['b','-5.25%',0.5,-.0525],['c','8.4 ล้านบาท',8.4,'8,400,000 บาท']],s=>{
+      s.B2.z='0%';s.D2.z='0%';s.D3.z='0.00%';
+    });
+    const r=parse(ext,data);
+    assert.equal(r.candidate.correct,3);assert.equal(r.baseline.correct,1);
+  });
+  test(ext+' checks the first worksheet only and rejects missing or ambiguous inputs',()=>{
+    const data=toBook(ext,[['a',1,2,1]],(_,b)=>XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet([['ignore']]),'Notes'));
+    assert.equal(parse(ext,data).n,1);
+    for(const rows of [[['a',1,2,1,9]],[['a',1,,1]],[['a',1,1,1],['a',2,2,2]],[['a',1,true,1]]])
+      assert.throws(()=>parse(ext,toBook(ext,rows)));
+    assert.throws(()=>parse(ext,toBook(ext,[['a',1,1,1]],s=>s.B1.v='bad')),/Header/);
+    assert.throws(()=>parse(ext,toBook(ext,[['a',1,1,1]],s=>s.B2.z='m/d/yy')));
+    assert.throws(()=>parse(ext,Buffer.from('a,b,c,d')));
+  });
+}
+test('Excel formula cells are rejected even with a cached result',()=>{
+  const file=toBook('xlsx',[['a',2,3,2]],s=>s.D2.f='1+1');
+  assert.throws(()=>parse('xlsx',file),/Formula in D2/);
+});
+test('file constraints cover corrupt workbooks and unsupported file types',()=>{
+  assert.throws(()=>parse('xlsx',Buffer.from([80,75,3,4,0,0])));
+  assert.throws(()=>parse('xls',Buffer.from([208,207,17,224,161,177,26,225])));
+  assert.throws(()=>parse('pdf',Buffer.from('id,expected,baseline,candidate')));
+  for(const ext of ['xls','xlsx','csv','jsonl'])assert.throws(()=>parse(ext,Buffer.alloc(MAX_BYTES+1)),/2 MiB/);
+  assert.throws(()=>evaluateJSONL('[]\n'.repeat(10001)),/10000/);
+});

@@ -12,7 +12,7 @@ The twelve rows in [sales.csv](examples/sales.csv) are synthetic. The January an
 
 ตัวอย่างยอดขายเป็นสถานการณ์สมมติ ข้อมูล 12 แถวใช้ทดสอบตัวเลข หน่วย เครื่องหมาย และการงดตอบ ไม่มีข้อมูลลูกค้าหรือคำตอบจริงของระบบในไฟล์นี้
 
-The other synthetic examples cover [currency](examples/revenue.csv), [percentages](examples/rates.csv) and [inventory](examples/stock.csv).
+All four synthetic datasets ship in CSV, XLSX, XLS and JSONL. Each format represents the same cases. The other synthetic examples cover [currency](examples/revenue.csv), [percentages](examples/rates.csv) and [inventory](examples/stock.csv).
 
 ## Research article
 

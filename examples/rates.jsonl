@@ -1,0 +1,5 @@
+{"id":"change","expected":"-30%","baseline":"30%","candidate":"−๓๐%"}
+{"id":"tax","expected":"7%","baseline":"7.0%","candidate":"7%"}
+{"id":"growth","expected":"๕.๒๕%","baseline":"5.2%","candidate":"5.25%"}
+{"id":"margin","expected":"12%","baseline":"0.12","candidate":"12%"}
+{"id":"discount","expected":"0%","baseline":"WITHHELD","candidate":"WITHHELD"}
