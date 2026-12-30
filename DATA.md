@@ -33,4 +33,4 @@ The article measured how well systems read a supplied page during development. T
 
 ## Using your own data with the local CLI
 
-The online and offline guides do not accept files. Run `node scorecard.js your-results.csv` on your own computer. Keep the document version, page, period, unit and reference value in a private source log. Give each case an anonymous ID. Export only the four columns in the [input format](README.md#input). Outputs may come from any model or service. A fair model comparison keeps the evaluation cases, scoring rules and supplied evidence fixed.
+The offline guide uses only the bundled examples and study totals. Run `node scorecard.js your-results.csv` on your own computer. Keep the document version, page, period, unit and reference value in a private source log. Give each case an anonymous ID. Export only the four columns in the [input format](README.md#input). Outputs may come from any model or service. A fair model comparison keeps the evaluation cases, scoring rules and supplied evidence fixed.

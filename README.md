@@ -11,19 +11,24 @@
 
 Learn how to compare numeric answers from two document QA systems. Explore the PreMize study and four worked examples to see how corrections, wrong answers and withheld answers affect the score.
 
-The site and offline guide use built-in examples only. Use the [local command-line tool](#run-from-the-command-line) to evaluate your own results.
+**[Read the study on the AGICAFET Blog](https://agicafet.com/blog/right-page-wrong-sales-figures)** · [ภาษาไทย](README.th.md) · [Scoring code](scorecard.js) · [Sample CSV](examples/sales.csv) · [Example output](examples/results.json)
 
-**[Open the live scorecard](https://spped2000.github.io/thai-docqa-scorecard/)** · [ภาษาไทย](README.th.md) · [Sample CSV](examples/sales.csv) · [Example output](examples/results.json)
+## Try it locally
+
+[Download the ZIP](https://github.com/spped2000/thai-docqa-scorecard/archive/refs/heads/main.zip) and extract it. Choose how you want to explore the sample.
+
+- **In a browser** open `scorecard-offline.html` from the extracted folder and choose **English**. Select **Sample · 12 cases**. You can switch back to **PreMize · 153 cases** to see the study totals. The guide uses built-in data only.
+- **In a terminal** open the extracted folder and run the following command with Node.js 22 or later. It needs no API key or extra packages.
+
+```sh
+node scorecard.js examples/sales.csv
+```
+
+The example includes a February sales figure of 8.4 million baht. The baseline copied January's 12 million. The candidate returned 8,400,000 baht. The evaluator counts this as a correction. Across all twelve examples, three answers improved and one correct answer was lost. The score rose from **7/12 to 9/12**. To compare your own answers against reference values, follow the [command-line guide](#run-from-the-command-line).
 
 ![PreMize benchmark showing only aggregate data](docs/example.png)
 
-## Try it in your browser
-
-The default view shows [PreMize’s 153-question study](https://agicafet.com/blog/right-page-wrong-sales-figures). The baseline got 120 right (78.43%). The updated version got 148 right (96.73%), delivered one wrong value and withheld four. This view uses aggregate counts only.
-
-Choose **English**. Select **Sample · 12 cases** or any of the four worked examples. **Save JSON** exports aggregate counts and percentages. For an offline copy, open `scorecard-offline.html` in a browser. Both guides are read-only with respect to personal files.
-
-The example includes a February sales figure of 8.4 million baht. The baseline copied January's 12 million. The candidate returned 8,400,000 baht. The evaluator counts this as a correction. Across all twelve examples, three answers improved and one correct answer was lost. The result went from 7 to 9 correct.
+The separate PreMize study covers 153 questions. The baseline got 120 right (78.43%). The updated version got 148 right (96.73%), showed the one incorrect answer with a warning and withheld four. The study publishes aggregate counts only. **Save JSON** exports the totals for the selected example.
 
 ## What if nobody catches the error?
 
