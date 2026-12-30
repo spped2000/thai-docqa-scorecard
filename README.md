@@ -7,9 +7,9 @@
 
 # Thai DocQA Scorecard
 
-Compare numeric answers from any two document question-answering systems. Use exported results from a laptop, a CPU or GPU server, or a hosted AI service. The scorecard runs locally in a browser or Node.js. It requires no GPU, model weights or provider account.
+Learn how to compare numeric answers from two document QA systems. Explore the PreMize study and four worked examples to see how corrections, wrong answers and withheld answers affect the score.
 
-See how many wrong answers became correct, how many were withheld, and how many previously correct answers were lost.
+The site and offline guide use built-in examples only. Use the [local command-line tool](#run-from-the-command-line) to evaluate your own results.
 
 **[Open the live scorecard](https://spped2000.github.io/thai-docqa-scorecard/)** · [ภาษาไทย](README.th.md) · [Sample CSV](examples/sales.csv) · [Example output](examples/results.json)
 
@@ -17,13 +17,15 @@ See how many wrong answers became correct, how many were withheld, and how many 
 
 ## Try it in your browser
 
-The default view shows [PreMize’s 153-question study](https://agicafet.com/blog/right-page-wrong-sales-figures). The baseline got 120 right (78.43%). The updated version got 148 right (96.73%), delivered one wrong value and withheld four. This view uses aggregate counts only. For confidential data, [download the project ZIP](https://github.com/spped2000/thai-docqa-scorecard/archive/refs/heads/main.zip), extract it, disconnect from the network and open **scorecard-offline.html** in a modern browser. The file works by itself. Choose **English**. Select **Sample · 12 cases** for a synthetic demo or **Open file** for your own data. **Save JSON** exports aggregate counts and percentages.
+The default view shows [PreMize’s 153-question study](https://agicafet.com/blog/right-page-wrong-sales-figures). The baseline got 120 right (78.43%). The updated version got 148 right (96.73%), delivered one wrong value and withheld four. This view uses aggregate counts only.
+
+Choose **English**. Select **Sample · 12 cases** or any of the four worked examples. **Save JSON** exports aggregate counts and percentages. For an offline copy, open `scorecard-offline.html` in a browser. Both guides are read-only with respect to personal files.
 
 The example includes a February sales figure of 8.4 million baht. The baseline copied January's 12 million. The candidate returned 8,400,000 baht. The evaluator counts this as a correction. Across all twelve examples, three answers improved and one correct answer was lost. The result went from 7 to 9 correct.
 
 ## Example files
 
-Choose **See example files** to inspect a screenshot, zoom in, view raw CSV or JSONL, run a sample or download it.
+Choose **Explore examples** to inspect a screenshot, zoom in, view raw CSV or JSONL, run a sample or download it.
 
 | Synthetic dataset | CSV | Excel | Excel 97–2003 | JSON Lines | Preview |
 | --- | --- | --- | --- | --- | --- |
@@ -42,7 +44,17 @@ Choose **See example files** to inspect a screenshot, zoom in, view raw CSV or J
 
 The tool compares saved values. It does not run inference or measure device speed.
 
-## What to import
+## Project scripts
+
+| File | Purpose |
+| --- | --- |
+| [scorecard.js](scorecard.js) | Local numeric evaluator and optional regression check. Writes JSON to standard output. |
+| [ui.js](ui.js) | Renders the bilingual learning guide and the built-in examples. |
+| [build-samples.cjs](build-samples.cjs) | Rebuilds the example XLSX, XLS and JSONL files from the four sample CSVs. |
+| [standalone.cjs](standalone.cjs) | Builds the single-file offline guide. |
+| [test.cjs](test.cjs) | Checks scoring and command-line behavior with the Node.js test runner. |
+
+## Preparing results for the CLI
 
 Prepare answers from two systems before scoring. A source spreadsheet with a date, country and value can supply reference values, but it cannot provide the two systems’ predictions on its own.
 
@@ -74,7 +86,7 @@ change,-30%,WITHHELD,−๓๐%
 
 ## Run from the command line
 
-Use Node.js 22 or later. No package installation, model or API key is needed.
+[Download the project](https://github.com/spped2000/thai-docqa-scorecard/archive/refs/heads/main.zip), extract it and open a terminal in the project folder. Use Node.js 22 or later. No package installation, model or API key is needed. To save a report, replace the sample path with your results and redirect the output to a new file, for example `node scorecard.js my-results.xlsx > report.json`.
 
 ```sh
 node scorecard.js examples/sales.csv
@@ -104,13 +116,12 @@ The example intentionally returns exit code 1 for the regression check because t
 | lost_correct | Correct answers that became wrong or withheld |
 | gained_correct | Wrong or withheld answers that became correct |
 
-The browser processes files locally. The hosted version preloads the Excel reader from the same website. Scoring runs on the device, and the tool does not send or persist your rows. The JSON contains no row IDs or input values. Small groups can still reveal sensitive information. Review the totals before sharing. Keep private files and exports outside the source directory.
+The CLI reads local files. It reports counts and rates without individual IDs or input values. Review small-group statistics before sharing. Keep private files outside the project directory.
 
 ## Development
 
-The browser and CLI share `scorecard.js`. For development, serve this directory over HTTP so the browser can start the Excel worker. Use `scorecard-offline.html` when opening a file directly. Run `node build-samples.cjs` to regenerate the synthetic spreadsheets and JSONL from the four source CSV files. After editing, run `node standalone.cjs` to rebuild the single-file browser version. Run `node --test test.cjs` to check scoring and CLI behavior.
+Run `node build-samples.cjs` to regenerate the synthetic spreadsheets and JSONL. After editing the web guide, run `node standalone.cjs` to rebuild its portable copy. The browser version has no file selection, file import or Excel worker.
 
-This project is a standalone evaluation utility. Each synthetic dataset is available in four equivalent formats. The separately labelled benchmark shows measured aggregate results.
-
+The study is separate from the four synthetic examples. Their scores do not measure any deployed model.
 
 Excel reader powered by [SheetJS CE 0.20.3](vendor/NOTICE.md) · [Apache 2.0](vendor/LICENSE)

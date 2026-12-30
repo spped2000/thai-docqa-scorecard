@@ -31,6 +31,6 @@ For *Right Page. Wrong Sales Figures.*, our team prepared 153 Thai questions and
 
 The article measured how well systems read a supplied page during development. These links provide attribution. The original PDFs, evaluation questions, reference answers and raw model outputs are outside this repository. Running the demo will not reproduce article scores. Check each publisher's terms before reusing its material.
 
-## Using your own data
+## Using your own data with the local CLI
 
-Keep the document version, page, period, unit and reference value in a private source log. Give each case an anonymous ID. Export only the four columns in the [input format](README.md#input). Outputs may come from any model or service. A fair model comparison keeps the evaluation cases, scoring rules and supplied evidence fixed.
+The online and offline guides do not accept files. Run `node scorecard.js your-results.csv` on your own computer. Keep the document version, page, period, unit and reference value in a private source log. Give each case an anonymous ID. Export only the four columns in the [input format](README.md#input). Outputs may come from any model or service. A fair model comparison keeps the evaluation cases, scoring rules and supplied evidence fixed.

@@ -38,13 +38,10 @@ const samples = {
     "image": "examples/stock.png"
   }
 };
-const reader = createFileReader(scorecard,'excel-worker.js?v=files1');
 let th = true;
 let current = 'benchmark';
 let selected = 'sales';
 let report = scorecard.benchmark();
-let runId = 0;
-let reason = '';
 const text = (a,b) => th ? a : b;
 const pct = v => v === null ? '—' : v.toFixed(2) + '%';
 const types = ['correct','wrong','withheld'];
@@ -89,22 +86,26 @@ function render() {
   document.querySelectorAll('[data-th]').forEach(node => {
     node.textContent = text(node.dataset.th,node.dataset.en);
   });
-  $('err').textContent = reason ? text('ตรวจไฟล์อีกครั้ง · ','Check your file · ')+importMessage(reason,th) : '';
-  $('report').hidden = !report;
-  $('save').disabled = !report;
   const real = current === 'benchmark';
-  const own = current === 'upload';
   document.body.dataset.mode = current;
   $('benchmark').setAttribute('aria-pressed',String(real));
   $('demo').setAttribute('aria-pressed',String(current === 'sales'));
-  $('open').classList.toggle('active',own && !!report);
   $('context').hidden = !real;
   $('study').href = 'https://agicafet.com/' + (th?'th/':'') + 'blog/right-page-wrong-sales-figures';
-  const label = real ? text('ผลทดสอบจริง PreMize','PreMize benchmark') : own ?
-    text('ข้อมูลของคุณ','Your file') : text('ตัวอย่างสมมติ','Synthetic sample')+' · '+current+'.csv';
-  $('source').textContent = report ? label+' · '+report.n+text(' ข้อ',' cases') : '—';
+  const label = real ? text('ผลทดสอบจริง PreMize','PreMize benchmark') : text('ตัวอย่างสมมติ','Synthetic sample')+' · '+current+'.csv';
+  $('source').textContent = label+' · '+report.n+text(' ข้อ',' cases');
+  $('guide').href='https://github.com/spped2000/thai-docqa-scorecard/blob/main/'+text('README.th.md','README.md');
+  const c = report.candidate, delivered=c.correct+c.wrong;
+  $('meaning').textContent = text(
+    'รุ่นใหม่ตอบถูก '+c.correct+' จาก '+report.n+' ข้อ ('+pct(c.accuracy_all_pct)+') ถ้านับเฉพาะ '+delivered+' ข้อที่แสดงคำตอบ จะได้ '+pct(c.accuracy_answered_pct)+' เพราะตัด '+c.withheld+' ข้อที่งดตอบออกจากตัวหาร',
+    'The candidate got '+c.correct+' of '+report.n+' right ('+pct(c.accuracy_all_pct)+'). Counting only '+delivered+' displayed answers gives '+pct(c.accuracy_answered_pct)+'. That denominator excludes '+c.withheld+' withheld.'
+  );
+  const wrong = report.transitions.wrong;
+  $('outcomes').textContent = text(
+    'จาก '+report.baseline.wrong+' ข้อที่เคยตอบผิด แก้ถูก '+wrong.correct+' ข้อ งดตอบ '+wrong.withheld+' ข้อ และยังผิด '+wrong.wrong+' ข้อ',
+    'Of '+report.baseline.wrong+' previously wrong answers, '+wrong.correct+' became correct, '+wrong.withheld+' were withheld and '+wrong.wrong+' remained wrong.'
+  );
   preview();
-  if (!report) return;
   $('metrics').replaceChildren(metricCard(report.baseline,real?text('คำตอบแรก','Baseline'):text('รุ่นเดิม','Baseline')),
     metricCard(report.candidate,real?text('รุ่นล่าสุด','Updated version'):text('รุ่นใหม่','Candidate')));
   const d = report.delta_accuracy_pp;
@@ -135,7 +136,6 @@ function download(name, type, data) {
   setTimeout(() => URL.revokeObjectURL(link.href), 3000);
 }
 $('lang').onclick = () => { th=!th; render(); };
-$('open').onclick = () => $('file').click();
 function preview() {
   const s = samples[selected];
   for (const button of document.querySelectorAll('[data-file]')) {
@@ -163,37 +163,21 @@ $('zoom').onclick = () => {
   $('zoom').setAttribute('aria-pressed',String($('zoom').getAttribute('aria-pressed')!=='true'));
 };
 function preset(id) {
-  runId++; current=id;
+  current=id;
   report=id==='benchmark'?scorecard.benchmark():scorecard.evaluate(samples[id].csv);
   if(id!=='benchmark') selected=id;
-  reason=''; render();
+  render();
 }
 for (const button of document.querySelectorAll('[data-file]')){
   button.onclick=()=>{selected=button.dataset.file;preview();};
 }
 $('save').onclick = () => {
   const demo = Object.hasOwn(samples,current);
-  const name = current==='benchmark'?'premize-153':demo?'demo-'+current:'results';
-  if (report) download('docqa-'+name+'.json','application/json',
+  const name = demo?'demo-'+current:'premize-153';
+  download('docqa-'+name+'.json','application/json',
     JSON.stringify({...report,synthetic_demo:demo},null,2));
 };
 $('use').onclick=()=>{preset(selected); $('source').focus();};
 $('benchmark').onclick=()=>preset('benchmark');
 $('demo').onclick=()=>preset('sales');
-$('file').onchange = async event => {
-  const file=event.target.files[0];
-  event.target.value='';
-  if(!file) return;
-  const run=++runId;
-  current='upload'; report=null; reason=''; render();
-  try {
-    const result=await reader.read(file);
-    if(run!==runId) return;
-    report=result;
-  } catch(error) {
-    if(run!==runId) return;
-    reason=error instanceof DOMException ? 'Unable to read file' : error.message;
-  }
-  render();
-};
 render();

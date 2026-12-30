@@ -30,8 +30,6 @@
 !/vendor/LICENSE
 !/vendor/xlsx.full.min.js
 !/vendor/NOTICE.md
-!/browser-files.js
-!/excel-worker.js
 !/build-samples.cjs
 !/examples/*.xlsx
 !/examples/*.xls

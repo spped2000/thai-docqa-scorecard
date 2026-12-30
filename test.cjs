@@ -165,3 +165,16 @@ test('file constraints cover corrupt workbooks and unsupported file types',()=>{
   for(const ext of ['xls','xlsx','csv','jsonl'])assert.throws(()=>parse(ext,Buffer.alloc(MAX_BYTES+1)),/2 MiB/);
   assert.throws(()=>evaluateJSONL('[]\n'.repeat(10001)),/10000/);
 });
+
+test('published guides expose built-in data only and require no file reader',()=>{
+  for (const name of ['index.html','ui.js','scorecard-offline.html']) {
+    const text=fs.readFileSync(path.join(__dirname,name),'utf8');
+    assert.doesNotMatch(text,/<input\b|<form\b|ondrop\s*=|showOpenFilePicker|FileReader\b|\.files\s*\[|new Worker\b|browser-files\.js|excel-worker\.js/i);
+    if(name.endsWith('.html')) {
+      assert.match(text,/worker-src 'none'/);
+      assert.match(text,/connect-src 'none'/);
+      assert.match(text,/node scorecard.js examples\/sales.csv/);
+      assert.equal((text.match(/data-file="/g)||[]).length,4);
+    }
+  }
+});
