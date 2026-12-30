@@ -1,6 +1,7 @@
 # Only intentional source files and synthetic examples belong here.
 *
 !/.gitignore
+!/LICENSE
 !/README.md
 !/README.th.md
 !/DATA.md

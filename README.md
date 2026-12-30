@@ -7,6 +7,8 @@
 
 # Thai DocQA Scorecard
 
+**[MIT License](LICENSE)** · Free for personal and commercial use
+
 Learn how to compare numeric answers from two document QA systems. Explore the PreMize study and four worked examples to see how corrections, wrong answers and withheld answers affect the score.
 
 The site and offline guide use built-in examples only. Use the [local command-line tool](#run-from-the-command-line) to evaluate your own results.
@@ -124,4 +126,8 @@ Run `node build-samples.cjs` to regenerate the synthetic spreadsheets and JSONL.
 
 The study is separate from the four synthetic examples. Their scores do not measure any deployed model.
 
-Excel reader powered by [SheetJS CE 0.20.3](vendor/NOTICE.md) · [Apache 2.0](vendor/LICENSE)
+## License
+
+The original software and documentation in Thai DocQA Scorecard are available free of charge under the [MIT License](LICENSE). You may use, modify, redistribute and sell copies, including in commercial products. Keep the copyright and permission notices with all copies or substantial portions of the software. The software is provided without warranty.
+
+The bundled Excel reader, [SheetJS CE 0.20.3](vendor/NOTICE.md), retains its own [Apache License 2.0](vendor/LICENSE). The [external public datasets](DATA.md) are subject to their publishers’ terms.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nvzCco3Lwg5M6IUxEYo8wUWgYTkoWXirVSBfnkzE9kE=' 'sha256-sS+j55bcrCecQJ65XNE4XtHwJfCDBGFcbUJgRwr4iJ8='; style-src 'unsafe-inline'; worker-src 'none'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kfDPmo67TnnYFLb9Dphiu2J8yFbUmNyXg2yM/QKpUYs=' 'sha256-sS+j55bcrCecQJ65XNE4XtHwJfCDBGFcbUJgRwr4iJ8='; style-src 'unsafe-inline'; worker-src 'none'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Explore 153 Thai document questions and four worked examples. Learn how accuracy and coverage change together.">
 <title>Thai DocQA Scorecard · PreMize</title>
@@ -128,7 +128,30 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 <footer><span data-th="เปรียบเทียบผลของคุณเองในเครื่องด้วยคำสั่งด้านบน · ไฟล์ JSON มีเฉพาะสถิติรวม" data-en="Score your own results locally using the command above. JSON exports contain aggregate statistics only."></span> · <a href="https://github.com/spped2000/thai-docqa-scorecard" rel="noreferrer noopener" target="_blank">GitHub ↗</a></footer>
 <noscript>Enable JavaScript to run the local evaluator.</noscript>
 </main>
-<script>/* Standalone evaluator for structured numeric answers. Works in Node and browsers. */
+<script>/*
+MIT License
+
+Copyright (c) 2026 Thai DocQA Scorecard contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+/* Standalone evaluator for structured numeric answers. Works in Node and browsers. */
 'use strict';
 
 const scorecard = (() => {
