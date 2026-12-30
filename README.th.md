@@ -15,6 +15,22 @@
 
 > ถ้าเครื่องมือนี้ช่วยงานคุณได้ ฝากกด **★ Star** ที่ด้านบนของหน้าโครงการบน GitHub ให้ทีมด้วยนะครับ
 
+## ลองด้วย AI Agent
+
+<img src="docs/agents/claude-code.svg" alt="" width="22" height="22" align="middle"> Claude Code &nbsp; <img src="docs/agents/codex.svg" alt="" width="22" height="22" align="middle"> Codex &nbsp; <img src="docs/agents/qwen-code.svg" alt="" width="22" height="22" align="middle"> Qwen Code &nbsp; <img src="docs/agents/opencode.svg" alt="" width="22" height="22" align="middle"> OpenCode
+
+เปิดโฟลเดอร์ว่างในเครื่องมือที่คุณใช้ คัดลอกข้อความทั้งกล่องไปวางในแชต ตรวจคำสั่งก่อนอนุญาตให้รัน ใช้ Git และ Node.js 22 ขึ้นไป ตัวอย่างนี้ใช้โจทย์ยอดขายสมมติ 12 ข้อเท่านั้น
+
+```text
+ลอง Thai DocQA Scorecard ในโฟลเดอร์ว่างด้วย Git และ Node.js 22 ขึ้นไป รันคำสั่งต่อไปนี้ทีละบรรทัด
+
+git clone --depth 1 https://github.com/spped2000/thai-docqa-scorecard.git
+cd thai-docqa-scorecard
+node scorecard.js examples/sales.csv
+
+ใช้เฉพาะตัวอย่างยอดขาย 12 ข้อนี้ สรุปผลจริงเป็นตารางภาษาไทย เทียบจำนวนข้อที่ตอบถูก ตอบผิด และงดตอบก่อนและหลัง ระบุด้วยว่าแก้ถูกกี่ข้อและเสียข้อที่เคยถูกกี่ข้อ ถ้ารันไม่สำเร็จให้หยุดและบอกสาเหตุ
+```
+
 ## อยากลองเองไหม?
 
 ใช้ Git โคลนโครงการแล้วเข้าไปในโฟลเดอร์โครงการ

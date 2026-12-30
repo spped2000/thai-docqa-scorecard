@@ -37,3 +37,7 @@
 !/examples/*.jsonl
 !/docs/impact-th.png
 !/docs/impact-en.png
+!/docs/agents/
+!/docs/agents/*.svg
+!/docs/agents/LICENSE
+!/docs/agents/NOTICE.md

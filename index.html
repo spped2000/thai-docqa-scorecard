@@ -80,6 +80,15 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 .github:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 @media(max-width:420px){header{gap:8px;font-size:14px}.header-links{gap:7px}.github,#lang{padding-inline:10px;font-size:14px}}
 @media(max-width:365px){.header-links{width:100%;justify-content:space-between}}
+#agent-demo{margin:18px 0 24px;padding:18px;border:1px solid var(--line);border-radius:16px}
+.agent-modes,.agent-logos,.agent-logos li,#agent-copy{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#agent-copy{color:var(--green);border-color:var(--green)}
+.agent-logos{gap:12px 22px;list-style:none;padding:0;font-size:14px}
+.agent-logos[hidden]{display:none}
+.agent-logos li{gap:6px}
+.agent-logos .mono{filter:invert(1)}
+#agent-demo pre{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;padding:12px 0;line-height:1.6}
+#agent-status{color:var(--green);font-size:14px}
 </style>
 </head>
 <body>
@@ -148,8 +157,17 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 <p data-th="ความถูกต้องรวมคิดจากทุกข้อ ส่วนความถูกต้องเฉพาะที่ตอบจะตัดข้องดตอบออก ตัววัดนี้เทียบตัวเลขและหน่วย ควรตรวจช่วงเวลาและหน้าอ้างอิงแยกต่างหาก" data-en="Overall accuracy counts all cases. Answered-only accuracy excludes withheld cases. The tool compares numbers and units. Check periods and citations separately."></p>
 </details>
 <section class="howto"><h2 data-th="ลองใช้สคริปต์ในเครื่อง" data-en="Run the scorer locally"></h2>
-<p data-th="โคลนโครงการจาก GitHub แล้วเปิดเทอร์มินัลในโฟลเดอร์โครงการ ใช้ Node.js 22 ขึ้นไป รันคำสั่งนี้เพื่อเทียบคำตอบสมมติ 12 ข้อ" data-en="Clone the project from GitHub and open a terminal in the project folder. With Node.js 22 or later, run this command to score 12 synthetic cases."></p>
-<pre><code>node scorecard.js examples/sales.csv</code></pre>
+<div id="agent-demo">
+<div class="agent-modes"><button id="agent-mode" aria-pressed="true">AI Agent</button><button id="terminal-mode" aria-pressed="false">Terminal</button></div>
+<ul class="agent-logos" lang="en"><li><img class="brand" src="docs/agents/claude-code.svg" alt="" width="23" height="23">Claude Code</li><li><img class="brand" src="docs/agents/codex.svg" alt="" width="23" height="23">Codex</li><li><img class="brand" src="docs/agents/qwen-code.svg" alt="" width="23" height="23">Qwen Code</li><li><img class="mono" src="docs/agents/opencode.svg" alt="" width="23" height="23">OpenCode</li></ul>
+<p id="agent-paste" data-th="คัดลอกข้อความนี้ไปวางในแชตของเครื่องมือที่คุณใช้ แล้วอนุญาตให้รันคำสั่งในโฟลเดอร์ว่าง" data-en="Paste this prompt into your coding agent and allow it to run commands in an empty folder."></p>
+<p id="agent-shell" hidden data-th="เปิดเทอร์มินัลในโฟลเดอร์ว่าง ใช้ Git และ Node.js 22 ขึ้นไป รันทีละบรรทัด" data-en="Open a terminal in an empty folder. Run each line with Git and Node.js 22 or later."></p>
+<pre><code id="agent-text"></code><code id="terminal-text" hidden>git clone --depth 1 https://github.com/spped2000/thai-docqa-scorecard.git
+cd thai-docqa-scorecard
+node scorecard.js examples/sales.csv</code></pre>
+<button id="agent-copy"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><rect x="6" y="6" width="9" height="9" rx="2"/><path d="M10 4V3q0-2-2-2H3Q1 1 1 3v5q0 2 2 2h1"/></svg><span id="agent-copy-label"></span></button>
+<span id="agent-status" role="status"></span>
+</div>
 <p data-th="เปลี่ยนชื่อไฟล์เป็นผลทดสอบของคุณที่มี id, expected, baseline, candidate ได้ สคริปต์อ่าน CSV, Excel และ JSONL ในเครื่อง" data-en="Replace the path with your own CSV, Excel or JSONL results containing id, expected, baseline and candidate. Processing stays on your computer."></p>
 <a id="guide" target="_blank" rel="noreferrer" data-th="ดูวิธีใช้ใน GitHub ↗" data-en="Read the GitHub guide ↗"></a></section></section>
 <footer><span data-th="เปรียบเทียบผลของคุณเองในเครื่องด้วยคำสั่งด้านบน · ไฟล์ JSON มีเฉพาะสถิติรวม" data-en="Score your own results locally using the command above. JSON exports contain aggregate statistics only."></span> · <a href="https://github.com/spped2000/thai-docqa-scorecard" rel="noreferrer noopener" target="_blank" data-th="ชอบเครื่องมือนี้ไหม? ฝากกด ★ Star บน GitHub ↗" data-en="Found this useful? Give it a ★ Star on GitHub ↗">★ Star on GitHub ↗</a></footer>

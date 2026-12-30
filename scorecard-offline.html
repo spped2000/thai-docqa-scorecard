@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kfDPmo67TnnYFLb9Dphiu2J8yFbUmNyXg2yM/QKpUYs=' 'sha256-laGzCC5DJgJ2gAW7fGcxDQP4uXRs4xI0HGg8hBVFgTo='; style-src 'unsafe-inline'; worker-src 'none'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kfDPmo67TnnYFLb9Dphiu2J8yFbUmNyXg2yM/QKpUYs=' 'sha256-hXgQ7HmMu+ZffMZAXNnSQSWfDg+BxyBIa7lRcBjvgWQ='; style-src 'unsafe-inline'; worker-src 'none'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Explore 153 Thai document questions and four worked examples. Learn how accuracy and coverage change together.">
 <title>Thai DocQA Scorecard · PreMize</title>
@@ -80,7 +80,39 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 .github:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 @media(max-width:420px){header{gap:8px;font-size:14px}.header-links{gap:7px}.github,#lang{padding-inline:10px;font-size:14px}}
 @media(max-width:365px){.header-links{width:100%;justify-content:space-between}}
+#agent-demo{margin:18px 0 24px;padding:18px;border:1px solid var(--line);border-radius:16px}
+.agent-modes,.agent-logos,.agent-logos li,#agent-copy{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#agent-copy{color:var(--green);border-color:var(--green)}
+.agent-logos{gap:12px 22px;list-style:none;padding:0;font-size:14px}
+.agent-logos[hidden]{display:none}
+.agent-logos li{gap:6px}
+.agent-logos .mono{filter:invert(1)}
+#agent-demo pre{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;padding:12px 0;line-height:1.6}
+#agent-status{color:var(--green);font-size:14px}
 </style>
+<!-- Lobe Icons
+MIT License
+
+Copyright (c) 2023 LobeHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 </head>
 <body>
 <main>
@@ -148,8 +180,17 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 <p data-th="ความถูกต้องรวมคิดจากทุกข้อ ส่วนความถูกต้องเฉพาะที่ตอบจะตัดข้องดตอบออก ตัววัดนี้เทียบตัวเลขและหน่วย ควรตรวจช่วงเวลาและหน้าอ้างอิงแยกต่างหาก" data-en="Overall accuracy counts all cases. Answered-only accuracy excludes withheld cases. The tool compares numbers and units. Check periods and citations separately."></p>
 </details>
 <section class="howto"><h2 data-th="ลองใช้สคริปต์ในเครื่อง" data-en="Run the scorer locally"></h2>
-<p data-th="โคลนโครงการจาก GitHub แล้วเปิดเทอร์มินัลในโฟลเดอร์โครงการ ใช้ Node.js 22 ขึ้นไป รันคำสั่งนี้เพื่อเทียบคำตอบสมมติ 12 ข้อ" data-en="Clone the project from GitHub and open a terminal in the project folder. With Node.js 22 or later, run this command to score 12 synthetic cases."></p>
-<pre><code>node scorecard.js examples/sales.csv</code></pre>
+<div id="agent-demo">
+<div class="agent-modes"><button id="agent-mode" aria-pressed="true">AI Agent</button><button id="terminal-mode" aria-pressed="false">Terminal</button></div>
+<ul class="agent-logos" lang="en"><li><img class="brand" src="data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjFlbSIgc3R5bGU9ImZsZXg6bm9uZTtsaW5lLWhlaWdodDoxIiB2aWV3Qm94PSIwIDAgMjQgMjQiIHdpZHRoPSIxZW0iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRpdGxlPkNsYXVkZSBDb2RlPC90aXRsZT48cGF0aCBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMC45OTggMTAuOTQ5SDI0djMuMTAyaC0zdjMuMDI4aC0xLjQ4N1YyMEgxOHYtMi45MjFoLTEuNDg3VjIwSDE1di0yLjkyMUg5VjIwSDcuNDg4di0yLjkyMUg2VjIwSDQuNDg3di0yLjkyMUgzVjE0LjA1SDBWMTAuOTVoM1Y1aDE3Ljk5OHY1Ljk0OXpNNiAxMC45NDloMS40ODhWOC4xMDJINnYyLjg0N3ptMTAuNTEgMEgxOFY4LjEwMmgtMS40OXYyLjg0N3oiIGZpbGw9IiNEOTc3NTciIGZpbGwtcnVsZT0iZXZlbm9kZCI+PC9wYXRoPjwvc3ZnPg==" alt="" width="23" height="23">Claude Code</li><li><img class="brand" src="data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjFlbSIgc3R5bGU9ImZsZXg6bm9uZTtsaW5lLWhlaWdodDoxIiB2aWV3Qm94PSIwIDAgMjQgMjQiIHdpZHRoPSIxZW0iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRpdGxlPkNvZGV4PC90aXRsZT48cGF0aCBkPSJNMTkuNTAzIDBINC40OTZBNC40OTYgNC40OTYgMCAwMDAgNC40OTZ2MTUuMDA3QTQuNDk2IDQuNDk2IDAgMDA0LjQ5NiAyNGgxNS4wMDdBNC40OTYgNC40OTYgMCAwMDI0IDE5LjUwM1Y0LjQ5NkE0LjQ5NiA0LjQ5NiAwIDAwMTkuNTAzIDB6IiBmaWxsPSIjZmZmIj48L3BhdGg+PHBhdGggZD0iTTkuMDY0IDMuMzQ0YTQuNTc4IDQuNTc4IDAgMDEyLjI4NS0uMzEyYzEgLjExNSAxLjg5MS41NCAyLjY3MyAxLjI3NS4wMS4wMS4wMjQuMDE3LjAzNy4wMjFhLjA5LjA5IDAgMDAuMDQzIDAgNC41NSA0LjU1IDAgMDEzLjA0Ni4yNzVsLjA0Ny4wMjIuMTE2LjA1N2E0LjU4MSA0LjU4MSAwIDAxMi4xODggMi4zOTljLjIwOS41MS4zMTMgMS4wNDEuMzE1IDEuNTk1YTQuMjQgNC4yNCAwIDAxLS4xMzQgMS4yMjMuMTIzLjEyMyAwIDAwLjAzLjExNWMuNTk0LjYwNy45ODggMS4zMyAxLjE4MyAyLjE3LjI4OSAxLjQyNS0uMDA3IDIuNzEtLjg4NyAzLjg1NGwtLjEzNi4xNjZhNC41NDggNC41NDggMCAwMS0yLjIwMSAxLjM4OC4xMjMuMTIzIDAgMDAtLjA4MS4wNzZjLS4xOTEuNTUxLS4zODMgMS4wMjMtLjc0IDEuNDk0LS45IDEuMTg3LTIuMjIyIDEuODQ2LTMuNzExIDEuODM4LTEuMTg3LS4wMDYtMi4yMzktLjQ0LTMuMTU3LTEuMzAyYS4xMDcuMTA3IDAgMDAtLjEwNS0uMDI0Yy0uMzg4LjEyNS0uNzguMTQzLTEuMjA0LjEzOGE0LjQ0MSA0LjQ0MSAwIDAxLTEuOTQ1LS40NjYgNC41NDQgNC41NDQgMCAwMS0xLjYxLTEuMzM1Yy0uMTUyLS4yMDItLjMwMy0uMzkyLS40MTQtLjYxN2E1LjgxIDUuODEgMCAwMS0uMzctLjk2MSA0LjU4MiA0LjU4MiAwIDAxLS4wMTQtMi4yOTguMTI0LjEyNCAwIDAwLjAwNi0uMDU2LjA4NS4wODUgMCAwMC0uMDI3LS4wNDggNC40NjcgNC40NjcgMCAwMS0xLjAzNC0xLjY1MSAzLjg5NiAzLjg5NiAwIDAxLS4yNTEtMS4xOTIgNS4xODkgNS4xODkgMCAwMS4xNDEtMS42Yy4zMzctMS4xMTIuOTgyLTEuOTg1IDEuOTMzLTIuNjE4LjIxMi0uMTQxLjQxMy0uMjUxLjYwMS0uMzMuMjE1LS4wODkuNDMtLjE2NC42NDYtLjIyN2EuMDk4LjA5OCAwIDAwLjA2NS0uMDY2IDQuNTEgNC41MSAwIDAxLjgyOS0xLjYxNSA0LjUzNSA0LjUzNSAwIDAxMS44MzctMS4zODh6bTMuNDgyIDEwLjU2NWEuNjM3LjYzNyAwIDAwMCAxLjI3MmgzLjYzNmEuNjM3LjYzNyAwIDEwMC0xLjI3MmgtMy42MzZ6TTguNDYyIDkuMjNhLjYzNy42MzcgMCAwMC0xLjEwNi42MzFsMS4yNzIgMi4yMjQtMS4yNjYgMi4xMzZhLjYzNi42MzYgMCAxMDEuMDk1LjY0OWwxLjQ1NC0yLjQ1NWEuNjM2LjYzNiAwIDAwLjAwNS0uNjRMOC40NjIgOS4yM3oiIGZpbGw9InVybCgjbG9iZS1pY29ucy1jb2RleC1fUl8wXykiPjwvcGF0aD48ZGVmcz48bGluZWFyR3JhZGllbnQgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJsb2JlLWljb25zLWNvZGV4LV9SXzBfIiB4MT0iMTIiIHgyPSIxMiIgeTE9IjMiIHkyPSIyMSI+PHN0b3Agc3RvcC1jb2xvcj0iI0IxQTdGRiI+PC9zdG9wPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM3QTlERkYiPjwvc3RvcD48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzOTQxRkYiPjwvc3RvcD48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48L3N2Zz4=" alt="" width="23" height="23">Codex</li><li><img class="brand" src="data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjFlbSIgc3R5bGU9ImZsZXg6bm9uZTtsaW5lLWhlaWdodDoxIiB2aWV3Qm94PSIwIDAgMjQgMjQiIHdpZHRoPSIxZW0iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRpdGxlPlF3ZW48L3RpdGxlPjxwYXRoIGQ9Ik0xOS43MTMgMi44MjVoLTUuOTA3YzAtLjI1MS0uMDY2LS41MDMtLjE5Ni0uNzI4TDEyLjgxOS43MjhBMS40NiAxLjQ2IDAgMCAwIDExLjU1OSAwaC0xLjU4Yy0uNTIgMC0xIC4yNzUtMS4yNi43MjhsLTIuNDIgNC4xOWExLjQ1IDEuNDUgMCAwIDAgMCAxLjQ1M2wuNzkxIDEuMzdjLjI2LjQ0OC43NC43MjcgMS4yNi43MjdoMTEuMzZjLjUyIDAgMS0uMjc1IDEuMjYtLjcyOGwuNzktMS4zN2ExLjQ1IDEuNDUgMCAwIDAgMC0xLjQ1MWwtLjc5LTEuMzdhMS40NiAxLjQ2IDAgMCAwLTEuMjYtLjcyOHpNLjE5NSA5LjkwNWwyLjk1MSA1LjExNWExLjQ2IDEuNDYgMCAwIDAtLjUzMS41MzFsLS43OTEgMS4zN2ExLjQ1IDEuNDUgMCAwIDAgMCAxLjQ1MmwuNzkgMS4zN2MuMjYuNDQ4Ljc0LjcyNyAxLjI2LjcyN2g0Ljg0Yy41MiAwIDEtLjI3NSAxLjI2LS43MjhsLjc5LTEuMzdhMS40NSAxLjQ1IDAgMCAwIDAtMS40NTFMNS4wODYgNy4wODNhMS40NiAxLjQ2IDAgMCAwLTEuMjYtLjcyOGgtMS41OGMtLjUyIDAtMSAuMjc2LTEuMjYuNzI4bC0uNzkgMS4zN2ExLjQ1IDEuNDUgMCAwIDAgMCAxLjQ1Mm0xNS44ODggMTMuMzY3IDIuOTUxLTUuMTE1Yy4yMTcuMTI1LjQ2OS4xOTYuNzI4LjE5NmgxLjU4MmMuNTIgMCAxLS4yNzUgMS4yNi0uNzI4bC43OS0xLjM3YTEuNDUgMS40NSAwIDAgMCAwLTEuNDUxbC0yLjQyLTQuMTkxYTEuNDYgMS40NiAwIDAgMC0xLjI1OS0uNzI4aC0xLjU4MmMtLjUyIDAtMSAuMjc2LTEuMjU5LjcyOGwtNS42NzggOS44MzhhMS40NSAxLjQ1IDAgMCAwIDAgMS40NTJsLjc5IDEuMzdjLjI2LjQ0OC43NC43MjcgMS4yNi43MjdoMS41ODJjLjUyIDAgMS0uMjc1IDEuMjYtLjcyOHoiIGZpbGw9IiMwODJkZmYiPjwvcGF0aD48L3N2Zz4=" alt="" width="23" height="23">Qwen Code</li><li><img class="mono" src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSJjdXJyZW50Q29sb3IiIGZpbGwtcnVsZT0iZXZlbm9kZCIgaGVpZ2h0PSIxZW0iIHN0eWxlPSJmbGV4Om5vbmU7bGluZS1oZWlnaHQ6MSIgdmlld0JveD0iMCAwIDI0IDI0IiB3aWR0aD0iMWVtIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjx0aXRsZT5vcGVuY29kZTwvdGl0bGU+PHBhdGggZD0iTTE2IDZIOHYxMmg4VjZ6bTQgMTZINFYyaDE2djIweiI+PC9wYXRoPjwvc3ZnPg==" alt="" width="23" height="23">OpenCode</li></ul>
+<p id="agent-paste" data-th="คัดลอกข้อความนี้ไปวางในแชตของเครื่องมือที่คุณใช้ แล้วอนุญาตให้รันคำสั่งในโฟลเดอร์ว่าง" data-en="Paste this prompt into your coding agent and allow it to run commands in an empty folder."></p>
+<p id="agent-shell" hidden data-th="เปิดเทอร์มินัลในโฟลเดอร์ว่าง ใช้ Git และ Node.js 22 ขึ้นไป รันทีละบรรทัด" data-en="Open a terminal in an empty folder. Run each line with Git and Node.js 22 or later."></p>
+<pre><code id="agent-text"></code><code id="terminal-text" hidden>git clone --depth 1 https://github.com/spped2000/thai-docqa-scorecard.git
+cd thai-docqa-scorecard
+node scorecard.js examples/sales.csv</code></pre>
+<button id="agent-copy"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><rect x="6" y="6" width="9" height="9" rx="2"/><path d="M10 4V3q0-2-2-2H3Q1 1 1 3v5q0 2 2 2h1"/></svg><span id="agent-copy-label"></span></button>
+<span id="agent-status" role="status"></span>
+</div>
 <p data-th="เปลี่ยนชื่อไฟล์เป็นผลทดสอบของคุณที่มี id, expected, baseline, candidate ได้ สคริปต์อ่าน CSV, Excel และ JSONL ในเครื่อง" data-en="Replace the path with your own CSV, Excel or JSONL results containing id, expected, baseline and candidate. Processing stays on your computer."></p>
 <a id="guide" target="_blank" rel="noreferrer" data-th="ดูวิธีใช้ใน GitHub ↗" data-en="Read the GitHub guide ↗"></a></section></section>
 <footer><span data-th="เปรียบเทียบผลของคุณเองในเครื่องด้วยคำสั่งด้านบน · ไฟล์ JSON มีเฉพาะสถิติรวม" data-en="Score your own results locally using the command above. JSON exports contain aggregate statistics only."></span> · <a href="https://github.com/spped2000/thai-docqa-scorecard" rel="noreferrer noopener" target="_blank" data-th="ชอบเครื่องมือนี้ไหม? ฝากกด ★ Star บน GitHub ↗" data-en="Found this useful? Give it a ★ Star on GitHub ↗">★ Star on GitHub ↗</a></footer>
@@ -545,7 +586,46 @@ function metricCard(result, title, showWarning = false) {
   }
   return card;
 }
+let terminalMode = false;
+let copyRequest = 0;
+const salesCommands = $('terminal-text').textContent;
+function showPrompt(terminal) {
+  terminalMode = terminal;
+  copyRequest++;
+  $('agent-mode').setAttribute('aria-pressed', String(!terminal));
+  $('terminal-mode').setAttribute('aria-pressed', String(terminal));
+  document.querySelector('.agent-logos').hidden = terminal;
+  $('agent-paste').hidden = $('agent-text').hidden = terminal;
+  $('agent-shell').hidden = $('terminal-text').hidden = !terminal;
+  $('agent-status').textContent = '';
+  $('agent-copy-label').textContent = terminal ? text('คัดลอกโค้ด','Copy code') : text('คัดลอกคำสั่ง','Copy prompt');
+  $('agent-text').textContent = [
+    text("ลอง Thai DocQA Scorecard ในโฟลเดอร์ว่างด้วย Git และ Node.js 22 ขึ้นไป รันคำสั่งต่อไปนี้ทีละบรรทัด","Try Thai DocQA Scorecard in an empty folder using Git and Node.js 22 or later. Run these commands one at a time."),
+    salesCommands,
+    text("ใช้เฉพาะตัวอย่างยอดขาย 12 ข้อนี้ สรุปผลจริงเป็นตารางภาษาไทย เทียบจำนวนข้อที่ตอบถูก ตอบผิด และงดตอบก่อนและหลัง ระบุด้วยว่าแก้ถูกกี่ข้อและเสียข้อที่เคยถูกกี่ข้อ ถ้ารันไม่สำเร็จให้หยุดและบอกสาเหตุ","Use only these 12 sales examples. From the actual output, compare correct, wrong and withheld counts before and after in a table. Report how many answers became correct and how many previously correct answers were lost. If a command fails, stop and explain why."),
+  ].join('\n\n');
+}
+$('agent-mode').onclick = () => showPrompt(false);
+$('terminal-mode').onclick = () => showPrompt(true);
+$('agent-copy').onclick = async () => {
+  const request = ++copyRequest;
+  const code = $(terminalMode ? 'terminal-text' : 'agent-text');
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    if (request === copyRequest) $('agent-status').textContent = text('คัดลอกแล้ว','Copied');
+  } catch {
+    if (request !== copyRequest) return;
+    const range = document.createRange();
+    range.selectNodeContents(code);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    $('agent-status').textContent = text('กรุณาคัดลอกข้อความที่เลือกไว้','Copy the selected text manually.');
+  }
+};
+
 function render() {
+  showPrompt(terminalMode);
   document.documentElement.lang = th ? 'th' : 'en';
   $('lang').textContent = text('English','ภาษาไทย');
   $('lang').lang = th ? 'en' : 'th';

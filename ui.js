@@ -84,7 +84,46 @@ function metricCard(result, title, showWarning = false) {
   }
   return card;
 }
+let terminalMode = false;
+let copyRequest = 0;
+const salesCommands = $('terminal-text').textContent;
+function showPrompt(terminal) {
+  terminalMode = terminal;
+  copyRequest++;
+  $('agent-mode').setAttribute('aria-pressed', String(!terminal));
+  $('terminal-mode').setAttribute('aria-pressed', String(terminal));
+  document.querySelector('.agent-logos').hidden = terminal;
+  $('agent-paste').hidden = $('agent-text').hidden = terminal;
+  $('agent-shell').hidden = $('terminal-text').hidden = !terminal;
+  $('agent-status').textContent = '';
+  $('agent-copy-label').textContent = terminal ? text('คัดลอกโค้ด','Copy code') : text('คัดลอกคำสั่ง','Copy prompt');
+  $('agent-text').textContent = [
+    text("ลอง Thai DocQA Scorecard ในโฟลเดอร์ว่างด้วย Git และ Node.js 22 ขึ้นไป รันคำสั่งต่อไปนี้ทีละบรรทัด","Try Thai DocQA Scorecard in an empty folder using Git and Node.js 22 or later. Run these commands one at a time."),
+    salesCommands,
+    text("ใช้เฉพาะตัวอย่างยอดขาย 12 ข้อนี้ สรุปผลจริงเป็นตารางภาษาไทย เทียบจำนวนข้อที่ตอบถูก ตอบผิด และงดตอบก่อนและหลัง ระบุด้วยว่าแก้ถูกกี่ข้อและเสียข้อที่เคยถูกกี่ข้อ ถ้ารันไม่สำเร็จให้หยุดและบอกสาเหตุ","Use only these 12 sales examples. From the actual output, compare correct, wrong and withheld counts before and after in a table. Report how many answers became correct and how many previously correct answers were lost. If a command fails, stop and explain why."),
+  ].join('\n\n');
+}
+$('agent-mode').onclick = () => showPrompt(false);
+$('terminal-mode').onclick = () => showPrompt(true);
+$('agent-copy').onclick = async () => {
+  const request = ++copyRequest;
+  const code = $(terminalMode ? 'terminal-text' : 'agent-text');
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    if (request === copyRequest) $('agent-status').textContent = text('คัดลอกแล้ว','Copied');
+  } catch {
+    if (request !== copyRequest) return;
+    const range = document.createRange();
+    range.selectNodeContents(code);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    $('agent-status').textContent = text('กรุณาคัดลอกข้อความที่เลือกไว้','Copy the selected text manually.');
+  }
+};
+
 function render() {
+  showPrompt(terminalMode);
   document.documentElement.lang = th ? 'th' : 'en';
   $('lang').textContent = text('English','ภาษาไทย');
   $('lang').lang = th ? 'en' : 'th';

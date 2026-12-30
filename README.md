@@ -15,6 +15,22 @@ Learn how to compare numeric answers from two document QA systems. Explore the P
 
 > If the scorecard helped you catch an error, please give this project a **★ Star** on GitHub.
 
+## Run with an AI agent
+
+<img src="docs/agents/claude-code.svg" alt="" width="22" height="22" align="middle"> Claude Code &nbsp; <img src="docs/agents/codex.svg" alt="" width="22" height="22" align="middle"> Codex &nbsp; <img src="docs/agents/qwen-code.svg" alt="" width="22" height="22" align="middle"> Qwen Code &nbsp; <img src="docs/agents/opencode.svg" alt="" width="22" height="22" align="middle"> OpenCode
+
+Copy the entire block into your agent in an empty workspace. You need Git, Node.js 22 or later and permission to run commands. The prompt uses only the 12 fictional sales cases. Review commands before approving them.
+
+```text
+Try Thai DocQA Scorecard in an empty folder using Git and Node.js 22 or later. Run these commands one at a time.
+
+git clone --depth 1 https://github.com/spped2000/thai-docqa-scorecard.git
+cd thai-docqa-scorecard
+node scorecard.js examples/sales.csv
+
+Use only these 12 sales examples. From the actual output, compare correct, wrong and withheld counts before and after in a table. Report how many answers became correct and how many previously correct answers were lost. If a command fails, stop and explain why.
+```
+
 ## Try it locally
 
 Clone the repository with Git, then open the project folder.

@@ -1,0 +1,1 @@
+Icons for Claude Code, Codex, Qwen Code (Qwen) and OpenCode are from [Lobe Icons](https://github.com/lobehub/lobe-icons), package `@lobehub/icons-static-svg` 1.107.0. Copyright © 2023 LobeHub. See [MIT license](LICENSE). Brand names and logos belong to their respective owners.

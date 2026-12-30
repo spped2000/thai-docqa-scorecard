@@ -178,3 +178,30 @@ test('published guides expose built-in data only and require no file reader',()=
     }
   }
 });
+
+test('both language guides offer the same three terminal commands using only public examples', () => {
+  const commands = [
+    'git clone --depth 1 https://github.com/spped2000/thai-docqa-scorecard.git',
+    'cd thai-docqa-scorecard',
+    'node scorecard.js examples/sales.csv',
+  ].join('\n');
+  for (const file of ['README.md', 'README.th.md']) {
+    const md = fs.readFileSync(path.join(__dirname, file), 'utf8');
+    const prompt = md.split('```text\n')[1].split('\n```')[0];
+    assert.equal(prompt.split('\n\n')[1], commands);
+    assert.match(prompt, /12/);
+    assert.match(prompt, /Node\.js 22/);
+    assert.doesNotMatch(prompt, /(?:sudo|\|\s*(?:ba)?sh|npm install|\.env\b|https?:\/\/(?!github\.com\/spped2000\/thai-docqa-scorecard\.git))/);
+  }
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  assert.ok(html.includes('<code id="terminal-text" hidden>' + commands + '</code>'));
+});
+test('the four agent icons are local and are embedded with their license offline', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'scorecard-offline.html'), 'utf8');
+  for (const name of ['claude-code', 'codex', 'qwen-code', 'opencode']) {
+    const image = fs.readFileSync(path.join(__dirname, 'docs', 'agents', name + '.svg'));
+    assert.ok(html.includes('data:image/svg+xml;base64,' + image.toString('base64')));
+  }
+  assert.ok(html.includes('Copyright (c) 2023 LobeHub'));
+  assert.doesNotMatch(html, /src="docs\/agents\//);
+});

@@ -4,6 +4,10 @@ const path = require('node:path');
 const {createHash} = require('node:crypto');
 const read = name => fs.readFileSync(path.join(__dirname,name),'utf8').replace(/\r\n?/g,'\n');
 let html=read('index.html');
+// Keep the agent logos and their license available without a network.
+html=html.replace(/src="docs\/agents\/([a-z-]+\.svg)"/g, (_,name) =>
+  'src="data:image/svg+xml;base64,'+Buffer.from(read('docs/agents/'+name)).toString('base64')+'"');
+html=html.replace('</head>','<!-- Lobe Icons\n'+read('docs/agents/LICENSE')+'-->\n</head>');
 const allowed=[];
 const examples={};
 for (const key of ['sales','rates','stock','revenue']) {
