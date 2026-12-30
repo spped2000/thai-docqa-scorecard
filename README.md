@@ -37,7 +37,9 @@ A check against the year-to-date total would catch the discrepancy. The copied f
 
 [Switch between the report and the source](https://agicafet.com/blog/right-page-wrong-sales-figures#impact)
 
-**What we measured.** In the 153-question development study, the updated version still gave one wrong value among 149 displayed answers. The fictional sales scenario illustrates why a reviewer might check a decision-critical figure even when the overall score looks good.
+> **[Why did one wrong answer get through?](https://agicafet.com/blog/right-page-wrong-sales-figures#error-note)**
+>
+> A survey table showed two months side by side. The AI returned the previous month’s figure. PreMize could not verify the source cell, so it displayed the answer with a warning to check the original. We counted it as one error among the 149 answers shown. Six of the seven answers carrying a warning matched the reference. The four withheld answers were counted separately.
 
 ## Example files
 

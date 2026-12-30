@@ -70,6 +70,9 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 #impact{border-top:1px solid var(--line);padding:24px 0 32px}
 #impact-art{display:block;width:100%;height:auto;margin:15px auto}
 #impact-link{color:var(--green);text-underline-offset:4px}
+#error-note{border-left:2px solid var(--red);padding:0 0 0 18px;margin:4px 0 28px;scroll-margin-top:28px}
+#error-note a{color:var(--fg);font-weight:550;text-underline-offset:4px;text-decoration-color:var(--red)}
+#error-note p{font-size:16px;margin-top:9px}
 </style>
 </head>
 <body>
@@ -96,9 +99,13 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 <section><h2 data-th="จากรุ่นเดิม → รุ่นใหม่" data-en="Baseline → Candidate"></h2><table id="pairs" aria-label="Paired outcomes"></table>
 </section></div>
 </div>
+<aside id="error-note" role="note" hidden>
+<a id="error-link" rel="noopener noreferrer" target="_blank" data-th="ทำไมยังมีคำตอบผิด 1 ข้อ ↗" data-en="Why did one wrong answer get through? ↗"></a>
+<p data-th="ข้อที่ผิดเป็นค่าของเดือนก่อนจากตารางผลสำรวจ ระบบแสดงคำตอบพร้อมคำเตือนให้ตรวจต้นฉบับ จึงนับว่าผิด แยกจาก 4 ข้อที่งดตอบ" data-en="The one error used the previous month’s figure from a survey table. The answer was shown with a warning to check the source, so it counts as wrong. Four other answers were withheld."></p>
+</aside>
 <section id="impact" hidden>
 <h2 data-th="ถ้าไม่มีใครทักก่อนปิดรายงาน" data-en="What if nobody catches the error?"></h2>
-<p data-th="ในคำตอบที่แสดง 149 ข้อ ยังมี 1 ข้อที่ให้ค่าผิด ลองดูสถานการณ์สมมติที่การคัดลอกตัวเลขผิดเดือนทำให้ที่ประชุมมองข้ามยอดขายที่ลดลง 30%" data-en="One of 149 displayed answers still contained a wrong value. In this fictional example, copying the wrong month hides a 30% sales decline from the team."></p>
+<p data-th="ลองดูสถานการณ์สมมติที่การคัดลอกตัวเลขผิดเดือนทำให้ที่ประชุมมองข้ามยอดขายที่ลดลง 30%" data-en="In this fictional example, copying the wrong month hides a 30% sales decline from the team."></p>
 <a id="impact-link" rel="noopener noreferrer" target="_blank"><img id="impact-art" loading="lazy" decoding="async" alt="">
 <span data-th="ลองสลับรายงานกับต้นฉบับ ↗" data-en="Compare the report with the source ↗"></span></a>
 </section>
@@ -137,7 +144,7 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 <footer><span data-th="เปรียบเทียบผลของคุณเองในเครื่องด้วยคำสั่งด้านบน · ไฟล์ JSON มีเฉพาะสถิติรวม" data-en="Score your own results locally using the command above. JSON exports contain aggregate statistics only."></span> · <a href="https://github.com/spped2000/thai-docqa-scorecard" rel="noreferrer noopener" target="_blank">GitHub ↗</a></footer>
 <noscript>Enable JavaScript to run the local evaluator.</noscript>
 </main>
-<script src="scorecard.js?v=impact1"></script>
-<script src="ui.js?v=impact1"></script>
+<script src="scorecard.js?v=errornote1"></script>
+<script src="ui.js?v=errornote1"></script>
 </body>
 </html>

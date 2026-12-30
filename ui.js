@@ -93,6 +93,8 @@ function render() {
   $('context').hidden = !real;
   $('study').href = 'https://agicafet.com/' + (th?'th/':'') + 'blog/right-page-wrong-sales-figures';
   $('impact').hidden = !real;
+  $('error-note').hidden = !real;
+  $('error-link').href = $('study').href + '#error-note';
   if (real) {
     $('impact-link').href=$('study').href+'#impact';
     $('impact-art').src=text('docs/impact-th.png','docs/impact-en.png');

@@ -31,7 +31,7 @@ for(const file of ['scorecard.js','ui.js']){
   }
   if(/<\/script/i.test(source)) throw Error('Unexpected closing tag');
   allowed.push("'sha256-"+createHash('sha256').update(source).digest('base64')+"'");
-  html=html.replace('<script src="'+file+'?v=impact1"></script>',()=>'<script>'+source+'</script>');
+  html=html.replace('<script src="'+file+'?v=errornote1"></script>',()=>'<script>'+source+'</script>');
 }
 html=html.replace("script-src 'self'",'script-src '+allowed.join(' '));
 fs.writeFileSync(path.join(__dirname,'scorecard-offline.html'),html);
