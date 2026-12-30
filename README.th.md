@@ -1,3 +1,10 @@
+<p align="center">
+  <a href="https://github.com/AGICAFET-LABS"><img src="docs/agicafet-labs.png" alt="AGICAFET Labs" width="80" height="80" align="middle"></a>
+  <strong>AGICAFET Labs</strong>
+  &nbsp; &nbsp; × &nbsp; &nbsp;
+  <a href="https://premize.agicafet.com/"><img src="docs/premize.webp" alt="PreMize" width="200" height="52" align="middle"></a>
+</p>
+
 # Thai DocQA Scorecard
 
 เครื่องมือเทียบคำตอบตัวเลขจากระบบถามตอบเอกสารสองรุ่นบนโจทย์เดียวกัน ใช้ผลที่บันทึกจากคอมพิวเตอร์ทั่วไป เซิร์ฟเวอร์ CPU หรือ GPU และบริการ AI บนคลาวด์ได้ ตัววัดผลทำงานในเบราว์เซอร์หรือ Node.js โดยไม่ต้องมี GPU น้ำหนักโมเดล หรือบัญชีผู้ให้บริการ

@@ -1,3 +1,10 @@
+<p align="center">
+  <a href="https://github.com/AGICAFET-LABS"><img src="docs/agicafet-labs.png" alt="AGICAFET Labs" width="80" height="80" align="middle"></a>
+  <strong>AGICAFET Labs</strong>
+  &nbsp; &nbsp; × &nbsp; &nbsp;
+  <a href="https://premize.agicafet.com/"><img src="docs/premize.webp" alt="PreMize" width="200" height="52" align="middle"></a>
+</p>
+
 # Thai DocQA Scorecard
 
 Compare numeric answers from any two document question-answering systems. Use exported results from a laptop, a CPU or GPU server, or a hosted AI service. The scorecard runs locally in a browser or Node.js. It requires no GPU, model weights or provider account.
