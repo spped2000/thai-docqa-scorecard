@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kfDPmo67TnnYFLb9Dphiu2J8yFbUmNyXg2yM/QKpUYs=' 'sha256-ljW6fj442m2qp4vzx+/Xv1JpLDNQtghVRFSYkQSbjBc='; style-src 'unsafe-inline'; worker-src 'none'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kfDPmo67TnnYFLb9Dphiu2J8yFbUmNyXg2yM/QKpUYs=' 'sha256-laGzCC5DJgJ2gAW7fGcxDQP4uXRs4xI0HGg8hBVFgTo='; style-src 'unsafe-inline'; worker-src 'none'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Explore 153 Thai document questions and four worked examples. Learn how accuracy and coverage change together.">
 <title>Thai DocQA Scorecard · PreMize</title>
@@ -12,7 +12,7 @@
 *{box-sizing:border-box}body{background:#090a09;color:var(--fg);font:16px/1.55 system-ui,"Noto Sans Thai",sans-serif;margin:0;font-variant-numeric:tabular-nums}
 main{max-width:1080px;width:92%;margin:auto;padding-bottom:36px}
 header,.toolbar,.legend,.source,.row,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header,.toolbar,.source{justify-content:space-between}
-header{border-bottom:1px solid var(--line);padding:16px 0;font-size:17px;letter-spacing:-.02em}header span{color:var(--green)}
+header{border-bottom:1px solid var(--line);padding:16px 0;font-size:17px;letter-spacing:-.02em}header > div:first-child span{color:var(--green)}
 h1{font-size:clamp(29px,5vw,53px);letter-spacing:-.043em;font-weight:510;line-height:1.12;margin:0 0 10px}
 h2{font-size:20px;margin:0 0 12px;font-weight:560}
 p{margin:5px 0;color:var(--muted)}.toolbar{margin:34px 0 24px}.actions{gap:8px}
@@ -71,13 +71,24 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 #impact-art{display:block;width:100%;height:auto;margin:15px auto}
 #impact-link{color:var(--green);text-underline-offset:4px}
 #error-note{border-left:2px solid var(--red);padding:0 0 0 18px;margin:4px 0 28px;scroll-margin-top:28px}
-#error-note a{color:var(--fg);font-weight:550;text-underline-offset:4px;text-decoration-color:var(--red)}
+.score-warning{display:inline-block;margin-top:14px;font-size:15px}
+.score-warning,#error-note a{color:var(--fg);font-weight:550;text-underline-offset:4px;text-decoration-color:var(--red)}
 #error-note p{font-size:16px;margin-top:9px}
+.header-links,.github{display:inline-flex;align-items:center;gap:10px}
+.github{gap:7px;font:600 15px/1.2 system-ui,sans-serif;letter-spacing:0;padding:0 15px;min-height:42px;border-radius:28px;text-decoration:none;border:1px solid var(--green);background:var(--green);color:#101508}
+.github:hover,.github:focus-visible{background:transparent;color:var(--green)}
+.github:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:420px){header{gap:8px;font-size:14px}.header-links{gap:7px}.github,#lang{padding-inline:10px;font-size:14px}}
+@media(max-width:365px){.header-links{width:100%;justify-content:space-between}}
 </style>
 </head>
 <body>
 <main>
-<header><div>AGICAFET &nbsp; / &nbsp; <span>PreMize</span></div><button id="lang" lang="en">English</button></header>
+<header><div>AGICAFET &nbsp; / &nbsp; <span>PreMize</span></div>
+<div class="header-links">
+<a class="github" href="https://github.com/spped2000/thai-docqa-scorecard" target="_blank" rel="noopener noreferrer" title="Thai DocQA Scorecard · MIT">GitHub <span aria-hidden="true">↗</span></a>
+<button id="lang" lang="en">English</button>
+</div></header>
 <div class="toolbar">
 <div><h1>Thai DocQA Scorecard</h1><p data-th="อ่านผลทดสอบ AI ผ่านตัวเลขที่ตอบถูก ตอบผิด และงดตอบ" data-en="Learn how correct, wrong and withheld answers change an AI score."></p></div>
 <div class="actions">
@@ -100,8 +111,8 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 </section></div>
 </div>
 <aside id="error-note" role="note" hidden>
-<a id="error-link" rel="noopener noreferrer" target="_blank" data-th="ทำไมยังมีคำตอบผิด 1 ข้อ ↗" data-en="Why did one wrong answer get through? ↗"></a>
-<p data-th="ข้อที่ผิดเป็นค่าของเดือนก่อนจากตารางผลสำรวจ ระบบแสดงคำตอบพร้อมคำเตือนให้ตรวจต้นฉบับ จึงนับว่าผิด แยกจาก 4 ข้อที่งดตอบ" data-en="The one error used the previous month’s figure from a survey table. The answer was shown with a warning to check the source, so it counts as wrong. Four other answers were withheld."></p>
+<a id="error-link" rel="noopener noreferrer" target="_blank" data-th="คำตอบที่ผิด 1 ข้อมีคำเตือนกำกับตั้งแต่แรก ↗" data-en="The one incorrect answer came with a warning ↗"></a>
+<p data-th="ก่อนแสดงคำตอบ PreMize ตรวจแล้วแต่ยังยืนยันตัวเลขไม่ได้ จึงแนบคำเตือนให้ตรวจต้นฉบับ เรานับข้อนี้ว่าผิดเพราะใช้ค่าของเดือนก่อน ส่วนอีก 4 ข้อที่ระบบงดตอบนับแยกกัน" data-en="Before displaying the answer, PreMize checked the figure and could not verify it. The answer came with a warning to check the source. It used the previous month’s figure, so we counted it as wrong. Four other answers were withheld."></p>
 </aside>
 <section id="impact" hidden>
 <h2 data-th="ถ้าไม่มีใครทักก่อนปิดรายงาน" data-en="What if nobody catches the error?"></h2>
@@ -504,7 +515,7 @@ function el(type, value, className) {
   if (className) item.className = className;
   return item;
 }
-function metricCard(result, title) {
+function metricCard(result, title, showWarning = false) {
   const card = el('section', null, 'model');
   const head = el('div', null, 'row');
   head.append(el('strong',title),el('span',result.correct+' / '+report.n+text(' ข้อถูก',' correct')));
@@ -526,6 +537,11 @@ function metricCard(result, title) {
     const row = el('div',null,'row');
     row.append(el('span',name),el('span',pct(value)));
     card.append(row);
+  }
+  if (showWarning) {
+    const link = el('a', $('error-link').textContent.replace(/ ↗$/, ' ↓'), 'score-warning');
+    link.href = '#error-note';
+    card.append(link);
   }
   return card;
 }
@@ -566,7 +582,7 @@ function render() {
   );
   preview();
   $('metrics').replaceChildren(metricCard(report.baseline,real?text('คำตอบแรก','Baseline'):text('รุ่นเดิม','Baseline')),
-    metricCard(report.candidate,real?text('รุ่นล่าสุด','Updated version'):text('รุ่นใหม่','Candidate')));
+    metricCard(report.candidate,real?text('รุ่นล่าสุด','Updated version'):text('รุ่นใหม่','Candidate'),real));
   const d = report.delta_accuracy_pp;
   $('delta').textContent = (d>0?'+':'')+d.toFixed(2)+text(' จุด',' pp');
   $('lost').textContent = report.lost_correct;

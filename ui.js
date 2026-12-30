@@ -54,7 +54,7 @@ function el(type, value, className) {
   if (className) item.className = className;
   return item;
 }
-function metricCard(result, title) {
+function metricCard(result, title, showWarning = false) {
   const card = el('section', null, 'model');
   const head = el('div', null, 'row');
   head.append(el('strong',title),el('span',result.correct+' / '+report.n+text(' ข้อถูก',' correct')));
@@ -76,6 +76,11 @@ function metricCard(result, title) {
     const row = el('div',null,'row');
     row.append(el('span',name),el('span',pct(value)));
     card.append(row);
+  }
+  if (showWarning) {
+    const link = el('a', $('error-link').textContent.replace(/ ↗$/, ' ↓'), 'score-warning');
+    link.href = '#error-note';
+    card.append(link);
   }
   return card;
 }
@@ -116,7 +121,7 @@ function render() {
   );
   preview();
   $('metrics').replaceChildren(metricCard(report.baseline,real?text('คำตอบแรก','Baseline'):text('รุ่นเดิม','Baseline')),
-    metricCard(report.candidate,real?text('รุ่นล่าสุด','Updated version'):text('รุ่นใหม่','Candidate')));
+    metricCard(report.candidate,real?text('รุ่นล่าสุด','Updated version'):text('รุ่นใหม่','Candidate'),real));
   const d = report.delta_accuracy_pp;
   $('delta').textContent = (d>0?'+':'')+d.toFixed(2)+text(' จุด',' pp');
   $('lost').textContent = report.lost_correct;

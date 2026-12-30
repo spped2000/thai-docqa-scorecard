@@ -37,9 +37,9 @@ A check against the year-to-date total would catch the discrepancy. The copied f
 
 [Switch between the report and the source](https://agicafet.com/blog/right-page-wrong-sales-figures#impact)
 
-> **[Why did one wrong answer get through?](https://agicafet.com/blog/right-page-wrong-sales-figures#error-note)**
+> **[The one incorrect answer came with a warning](https://agicafet.com/blog/right-page-wrong-sales-figures#error-note)**
 >
-> A survey table showed two months side by side. The AI returned the previous month’s figure. PreMize could not verify the source cell, so it displayed the answer with a warning to check the original. We counted it as one error among the 149 answers shown. Six of the seven answers carrying a warning matched the reference. The four withheld answers were counted separately.
+> Before displaying the answer, PreMize checked the table. It could not verify the source cell, so it showed the answer with a warning to check the original. Our review found that the AI had read the previous month’s figure from the adjacent column in a survey table. We counted it as one error among 149 answers shown. Six of the seven answers carrying a warning matched the reference. The four withheld answers were counted separately.
 
 ## Example files
 
