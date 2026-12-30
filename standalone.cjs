@@ -22,9 +22,16 @@ for(const file of ['scorecard.js','ui.js']){
       return '"data:image/png;base64,'+image.toString('base64')+'"';
     });
   }
+  if(file==='ui.js'){
+    for(const lang of ['th','en']){
+      const name='docs/impact-'+lang+'.png';
+      const b64=fs.readFileSync(path.join(__dirname,name)).toString('base64');
+      source=source.replace("'"+name+"'",()=>"'data:image/png;base64,"+b64+"'");
+    }
+  }
   if(/<\/script/i.test(source)) throw Error('Unexpected closing tag');
   allowed.push("'sha256-"+createHash('sha256').update(source).digest('base64')+"'");
-  html=html.replace('<script src="'+file+'?v=learn1"></script>',()=>'<script>'+source+'</script>');
+  html=html.replace('<script src="'+file+'?v=impact1"></script>',()=>'<script>'+source+'</script>');
 }
 html=html.replace("script-src 'self'",'script-src '+allowed.join(' '));
 fs.writeFileSync(path.join(__dirname,'scorecard-offline.html'),html);

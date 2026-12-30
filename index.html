@@ -67,6 +67,9 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 .howto{padding:22px 0 10px}
 .howto a{color:var(--green);text-underline-offset:4px}
 @media(max-width:780px){.actions #save{grid-column:1/-1}.actions{gap:8px}#lesson{font-size:15px}}
+#impact{border-top:1px solid var(--line);padding:24px 0 32px}
+#impact-art{display:block;width:100%;height:auto;margin:15px auto}
+#impact-link{color:var(--green);text-underline-offset:4px}
 </style>
 </head>
 <body>
@@ -93,6 +96,12 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 <section><h2 data-th="จากรุ่นเดิม → รุ่นใหม่" data-en="Baseline → Candidate"></h2><table id="pairs" aria-label="Paired outcomes"></table>
 </section></div>
 </div>
+<section id="impact" hidden>
+<h2 data-th="ถ้าไม่มีใครทักก่อนปิดรายงาน" data-en="What if nobody catches the error?"></h2>
+<p data-th="ในคำตอบที่แสดง 149 ข้อ ยังมี 1 ข้อที่ให้ค่าผิด ลองดูสถานการณ์สมมติที่การคัดลอกตัวเลขผิดเดือนทำให้ที่ประชุมมองข้ามยอดขายที่ลดลง 30%" data-en="One of 149 displayed answers still contained a wrong value. In this fictional example, copying the wrong month hides a 30% sales decline from the team."></p>
+<a id="impact-link" rel="noopener noreferrer" target="_blank"><img id="impact-art" loading="lazy" decoding="async" alt="">
+<span data-th="ลองสลับรายงานกับต้นฉบับ ↗" data-en="Compare the report with the source ↗"></span></a>
+</section>
 <section id="examples">
 <h2 data-th="ลองอ่านผลจากข้อมูลสมมติ" data-en="Learn from worked examples"></h2>
 <p data-th="เลือกชุดสมมติ แล้วดาวน์โหลด CSV, Excel หรือ JSONL ได้เลย ทุกฟอร์แมตใช้คำตอบชุดเดียวกัน" data-en="Choose a synthetic example, then download it as CSV, Excel or JSONL. Each format contains the same answers."></p>
@@ -128,7 +137,7 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 <footer><span data-th="เปรียบเทียบผลของคุณเองในเครื่องด้วยคำสั่งด้านบน · ไฟล์ JSON มีเฉพาะสถิติรวม" data-en="Score your own results locally using the command above. JSON exports contain aggregate statistics only."></span> · <a href="https://github.com/spped2000/thai-docqa-scorecard" rel="noreferrer noopener" target="_blank">GitHub ↗</a></footer>
 <noscript>Enable JavaScript to run the local evaluator.</noscript>
 </main>
-<script src="scorecard.js?v=learn1"></script>
-<script src="ui.js?v=learn1"></script>
+<script src="scorecard.js?v=impact1"></script>
+<script src="ui.js?v=impact1"></script>
 </body>
 </html>

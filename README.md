@@ -25,6 +25,20 @@ Choose **English**. Select **Sample · 12 cases** or any of the four worked exam
 
 The example includes a February sales figure of 8.4 million baht. The baseline copied January's 12 million. The candidate returned 8,400,000 baht. The evaluator counts this as a correction. Across all twelve examples, three answers improved and one correct answer was lost. The result went from 7 to 9 correct.
 
+## What if nobody catches the error?
+
+Imagine a sales team that reviews monthly declines of at least 10%. January sales were 12 million baht, so a February figure of 10.8 million or less puts the issue on the agenda.
+
+If the assistant repeats January’s figure, the report shows flat sales. The team might move on without discussing why sales fell 30% to 8.4 million baht.
+
+[![Fictional example showing a 3.6 million baht overstatement](docs/impact-en.png)](https://agicafet.com/blog/right-page-wrong-sales-figures#impact)
+
+A check against the year-to-date total would catch the discrepancy. The copied figures add up to 24 million baht. The source shows 20.4 million. The 3.6 million baht gap measures the reporting error. Its financial cost is unknown.
+
+[Switch between the report and the source](https://agicafet.com/blog/right-page-wrong-sales-figures#impact)
+
+**What we measured.** In the 153-question development study, the updated version still gave one wrong value among 149 displayed answers. The fictional sales scenario illustrates why a reviewer might check a decision-critical figure even when the overall score looks good.
+
 ## Example files
 
 Choose **Explore examples** to inspect a screenshot, zoom in, view raw CSV or JSONL, run a sample or download it.

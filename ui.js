@@ -92,6 +92,13 @@ function render() {
   $('demo').setAttribute('aria-pressed',String(current === 'sales'));
   $('context').hidden = !real;
   $('study').href = 'https://agicafet.com/' + (th?'th/':'') + 'blog/right-page-wrong-sales-figures';
+  $('impact').hidden = !real;
+  if (real) {
+    $('impact-link').href=$('study').href+'#impact';
+    $('impact-art').src=text('docs/impact-th.png','docs/impact-en.png');
+    $('impact-art').alt=text('ตัวอย่างสมมติ ยอดขาย 8.4 ล้านบาทถูกรายงานเป็น 12 ล้านบาท ทำให้ไม่เปิดวาระทบทวน',
+      'Fictional sales of 8.4 million baht were reported as 12 million, missing a review.');
+  }
   const label = real ? text('ผลทดสอบจริง PreMize','PreMize benchmark') : text('ตัวอย่างสมมติ','Synthetic sample')+' · '+current+'.csv';
   $('source').textContent = label+' · '+report.n+text(' ข้อ',' cases');
   $('guide').href='https://github.com/spped2000/thai-docqa-scorecard/blob/main/'+text('README.th.md','README.md');
