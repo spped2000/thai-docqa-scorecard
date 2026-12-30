@@ -98,7 +98,7 @@ function showPrompt(terminal) {
   $('agent-status').textContent = '';
   $('agent-copy-label').textContent = terminal ? text('คัดลอกโค้ด','Copy code') : text('คัดลอกคำสั่ง','Copy prompt');
   $('agent-text').textContent = [
-    text("ลอง Thai DocQA Scorecard ในโฟลเดอร์ว่างด้วย Git และ Node.js 22 ขึ้นไป รันคำสั่งต่อไปนี้ทีละบรรทัด","Try Thai DocQA Scorecard in an empty folder using Git and Node.js 22 or later. Run these commands one at a time."),
+    text("ลอง Thai DocQA Scorecard ด้วย Git และ Node.js 22 ขึ้นไป รันทั้งสองคำสั่งจากโฟลเดอร์แม่เดียวกัน ถ้ามีโฟลเดอร์ thai-docqa-scorecard แล้ว ให้ตรวจว่าเป็นโครงการนี้ก่อนข้ามคำสั่งแรก หากยืนยันไม่ได้ให้หยุด","Try Thai DocQA Scorecard with Git and Node.js 22 or later. Run both commands from the same parent folder. If thai-docqa-scorecard already exists, verify it is the intended repository and skip the clone. Stop if you cannot verify it."),
     salesCommands,
     text("ใช้เฉพาะตัวอย่างยอดขาย 12 ข้อนี้ สรุปผลจริงเป็นตารางภาษาไทย เทียบจำนวนข้อที่ตอบถูก ตอบผิด และงดตอบก่อนและหลัง ระบุด้วยว่าแก้ถูกกี่ข้อและเสียข้อที่เคยถูกกี่ข้อ ถ้ารันไม่สำเร็จให้หยุดและบอกสาเหตุ","Use only these 12 sales examples. From the actual output, compare correct, wrong and withheld counts before and after in a table. Report how many answers became correct and how many previously correct answers were lost. If a command fails, stop and explain why."),
   ].join('\n\n');
@@ -110,7 +110,11 @@ $('agent-copy').onclick = async () => {
   const code = $(terminalMode ? 'terminal-text' : 'agent-text');
   try {
     await navigator.clipboard.writeText(code.textContent);
-    if (request === copyRequest) $('agent-status').textContent = text('คัดลอกแล้ว','Copied');
+    if (request !== copyRequest) return;
+    $('agent-status').textContent = text('คัดลอกแล้ว','Copied');
+    setTimeout(() => {
+      if (request === copyRequest) $('agent-status').textContent = '';
+    }, 2500);
   } catch {
     if (request !== copyRequest) return;
     const range = document.createRange();

@@ -1,4 +1,5 @@
 {
+  "version": "0.1.0",
   "n": 12,
   "baseline": {
     "correct": 7,

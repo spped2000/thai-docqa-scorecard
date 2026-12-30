@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /*
 MIT License
 
@@ -25,20 +26,29 @@ SOFTWARE.
 'use strict';
 
 const scorecard = (() => {
+  const VERSION = '0.1.0';
   const MAX_BYTES = 2 * 1024 * 1024;
   const MAX_ROWS = 10000;
   const states = ['correct', 'wrong', 'withheld'];
   const suffixes = new Map([
     ['', ['number', 0]], ['%', ['percent', 0]], ['บาท', ['THB', 0]],
-    ['THB', ['THB', 0]], ['พันบาท', ['THB', 3]], ['ล้านบาท', ['THB', 6]]
+    ['THB', ['THB', 0]], ['พันบาท', ['THB', 3]],
+    ['แสนบาท', ['THB', 5]], ['ล้านบาท', ['THB', 6]], ['พันล้านบาท', ['THB', 9]]
   ]);
 
   // Normalize decimal strings exactly, including integers outside the JS safe range.
   function normalize(value) {
     if (typeof value !== 'string' || value.length > 128) throw Error('Invalid number');
-    const s = value.trim().replace(/[๐-๙]/gu, c => String(c.charCodeAt(0) - 0x0e50))
-      .replace(/^−/u, '-');
-    const m = /^([+-]?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?[ \t]*(%|บาท|พันบาท|ล้านบาท|THB)?$/iu.exec(s);
+    let s = value.trim().replace(/[๐-๙]/gu, c => String(c.charCodeAt(0) - 0x0e50))
+      .replace(/[\u00a0\u202f]/gu, ' ').replace(/[−–]/gu, '-');
+    const accounting = s.startsWith('(') && s.endsWith(')');
+    if (accounting) s = s.slice(1,-1).trim();
+    // A prefix supplies the entire unit. Do not allow a second unit or sign.
+    if (s.startsWith('ร้อยละ')) s = s.slice('ร้อยละ'.length).trim() + '%';
+    else if (/^[+-]?฿/.test(s)) s = s.replace(/^([+-]?)฿[ \t]*(?=\d)/, '$1') + 'บาท';
+    else s = s.replace(/฿$/, 'บาท').replace(/เปอร์เซ็นต์$/, '%');
+    if (accounting) s = '-' + s;
+    const m = /^([+-]?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?[ \t]*(%|บาท|พันบาท|แสนบาท|ล้านบาท|พันล้านบาท|THB)?$/iu.exec(s);
     if (!m) throw Error('Invalid number');
     const [unit, power] = suffixes.get((m[4] || '').toUpperCase());
     const fraction = m[3] || '';
@@ -91,25 +101,38 @@ const scorecard = (() => {
   const excelError = 'Cannot read Excel. Use an unencrypted .xlsx or .xls workbook with plain values.';
 
   // All input types converge here, without rewriting user fields as CSV.
-  function compare(n, getRow, firstLine) {
+  function compare(n, getRow, firstLine, onChange) {
     if (n < 1 || n > MAX_ROWS) throw Error('Expected 1 to 10000 cases');
     const ids = new Set();
     const transitions = Object.fromEntries(states.map(s => [s, counts()]));
-    for (let i = 0; i < n; i++) {
+    const problems = [];
+    const changes = [];
+    for (let i = 0; i < n && problems.length < 100; i++) {
       const line = i + firstLine;
-      const r = getRow(i,line);
-      if (!r[0] || r[0].length > 128 || ids.has(r[0]) || /[\u0000-\u001f\uFFFD]/u.test(r[0]))
-        throw Error('Invalid or duplicate ID at line ' + line);
-      ids.add(r[0]);
-      const amount = j => {
-        try { return normalize(r[j]); }
-        catch { throw Error('Invalid ' + columns[j] + ' at line ' + line); }
-      };
-      const expected = amount(1);
-      const grade = j => r[j] === 'WITHHELD' ? 'withheld' :
-        (amount(j) === expected ? 'correct' : 'wrong');
-      transitions[grade(2)][grade(3)]++;
+      try {
+        const r = getRow(i,line);
+        if (!r[0] || r[0].length > 128 || ids.has(r[0]) ||
+            /[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069\uFFFD]/u.test(r[0]))
+          throw Error('Invalid or duplicate ID at line ' + line);
+        ids.add(r[0]);
+        const amount = j => {
+          try { return normalize(r[j]); }
+          catch { throw Error('Invalid ' + columns[j] + ' at line ' + line); }
+        };
+        const expected = amount(1);
+        const grade = j => r[j] === 'WITHHELD' ? 'withheld' :
+          (amount(j) === expected ? 'correct' : 'wrong');
+        const from = grade(2), to = grade(3);
+        transitions[from][to]++;
+        if (onChange && from !== to) changes.push([r[0], from, to]);
+      } catch (error) {
+        problems.push(error.message);
+      }
     }
+    if (problems.length === 100) problems.push('Stopped after 100 problems');
+    if (problems.length) throw Error(problems.join('\n'));
+    // Emit opt-in diagnostics only after the entire file passes validation.
+    for (const change of changes) onChange(...change);
     return summarize(transitions);
   }
 
@@ -120,14 +143,14 @@ const scorecard = (() => {
     while (rows.length && !rows.at(-1).trim()) rows.pop();
     return rows;
   }
-  function evaluate(csv) {
+  function evaluate(csv, onChange) {
     const rows = lines(csv);
     if (!rows.length) throw Error(headerError);
     let header;
     try { header=fields(rows[0],1); }
     catch { throw Error(headerError); }
     if (header.some((x, i) => x !== columns[i])) throw Error(headerError);
-    return compare(rows.length-1, (i,line) => fields(rows[i+1],line), 2);
+    return compare(rows.length-1, (i,line) => fields(rows[i+1],line), 2, onChange);
   }
 
   // Convert decimal tokens to fixed point without a floating point round trip.
@@ -174,9 +197,9 @@ const scorecard = (() => {
     expect('}');
     return result;
   }
-  function evaluateJSONL(text) {
+  function evaluateJSONL(text, onChange) {
     const rows=lines(text);
-    return compare(rows.length,(i,line)=>jsonRow(rows[i],line),1);
+    return compare(rows.length,(i,line)=>jsonRow(rows[i],line),1,onChange);
   }
 
   // Bound the declared expanded workbook size before handing the ZIP to the reader.
@@ -198,46 +221,92 @@ const scorecard = (() => {
     if(pos!==end) throw Error(excelError);
   }
 
+  // Only accept formats whose scale we can identify without guessing.
+  // Quoted or escaped characters are literals, not percent or section markers.
+  function excelFormat(cell, where, isText) {
+    const raw = cell.z || 'General';
+    const reject = () => {
+      throw Error('The format in '+where+' shows a unit or uses ambiguous scaling · type the value and unit as text');
+    };
+    if (/^general$|^@$/i.test(raw)) return false;
+    const sections = raw.replace(/"([^"]*)"|\\(.)/gu, (_, quoted, escaped) => {
+      const literal = quoted ?? escaped;
+      return /^[\s()+-]*$/u.test(literal) ? '' : '!';
+    }).split(';');
+    if (sections.length > 4) reject();
+    const clean = part => part
+      .replace(/\[(?:\$-[\da-z-]+|Black|Blue|Cyan|Green|Magenta|Red|White|Yellow|Color ?\d+)\]/gi,'')
+      .replace(/_.|\*./gu,'').trim();
+    if (isText) {
+      // A one-section text format can include @, or text has its own last section.
+      if ((sections.length === 4 || raw.includes('@')) && clean(sections.at(-1)) !== '@') reject();
+      return false;
+    }
+    // Conditional formats can change which section applies.
+    if (sections.some(part => /\[[<>=]/.test(part))) reject();
+    const index = cell.v < 0 && sections.length >= 2 ? 1 :
+      cell.v === 0 && sections.length >= 3 ? 2 : 0;
+    const fmt = clean(sections[index]).replace(/^t(?=[#0?])/i,'');
+    if (/^general$|^@$/i.test(fmt)) return false;
+    if (!/[#0?]/.test(fmt) || /[^\s0#?.,;+\-()%E]/i.test(fmt) ||
+        /,(?![0#?])/.test(fmt) || /%.*%/.test(fmt)) reject();
+    return fmt.includes('%');
+  }
+
   function excelValue(xlsx,cell,where) {
     if (!cell) return '';
     if (cell.f!==undefined || cell.F) throw Error('Formula in '+where+' · paste values before importing');
-    if (cell.t==='s'||cell.t==='str') return String(cell.v).trim();
     if (cell.t==='z') return '';
+    if (cell.t==='s'||cell.t==='str') {
+      excelFormat(cell,where,true);
+      return String(cell.v).trim();
+    }
     if (cell.t!=='n'||!Number.isFinite(cell.v)||xlsx.SSF.is_date(cell.z || 'General'))
       throw Error('Use text or a number in '+where);
-    const format=(cell.z||'').replace(/"[^"]*"|\\./g,'');
-    if (format.includes('%')) return fixed(String(cell.v),2)+'%';
-    return fixed(String(cell.v));
+    const percent = excelFormat(cell,where,false);
+    // Excel numeric cells are binary floats. Preserve text and JSON decimals exactly.
+    if (Number.isInteger(cell.v) && (Math.abs(cell.v) >= 1e15 || !Number.isSafeInteger(cell.v)))
+      throw Error('Use a text cell for the large integer in '+where);
+    const value = fixed(String(Number(cell.v.toPrecision(15))),percent ? 2 : 0);
+    if (!value || value.length > 128) throw Error('Use a text cell for the number in '+where);
+    return percent ? value+'%' : value;
   }
 
-  function evaluateExcel(bytes,extension,xlsx) {
+  function evaluateExcel(bytes,extension,xlsx,onChange) {
     const isZip=extension==='xlsx';
     const magic=isZip ? [80,75,3,4] : [208,207,17,224,161,177,26,225];
     if(!xlsx || magic.some((v,i)=>bytes[i]!==v)) throw Error(excelError);
     if(isZip) checkZip(bytes);
     let book;
     try {
-      book=xlsx.read(bytes,{type:'array',sheets:0,sheetRows:MAX_ROWS+2,
+      book=xlsx.read(bytes,{type:'array',sheets:0,nodim:true,
         cellFormula:true,cellNF:true,cellText:false,cellHTML:false,bookVBA:false});
     } catch { throw Error(excelError); }
     const sheet=book.Sheets[book.SheetNames[0]];
-    if(!sheet || !sheet['!ref'] || book.Workbook?.Sheets?.[0]?.Hidden)
+    if (!sheet || book.Workbook?.Sheets?.[0]?.Hidden)
       throw Error('The first worksheet must be visible and contain data');
-    const range=xlsx.utils.decode_range(sheet['!fullref'] || sheet['!ref']);
-    if (range.e.r>MAX_ROWS) throw Error('Expected 1 to 10000 cases');
-    if(range.s.r!==0 || range.s.c!==0 || range.e.c!==3) throw Error(headerError);
+    // Ignore stale worksheet dimensions and formatted but empty trailing cells.
+    let lastRow = 0;
+    for (const address of Object.keys(sheet)) {
+      if (address.startsWith('!')) continue;
+      const cell = sheet[address];
+      if (cell.f === undefined && !cell.F && (cell.t === 'z' || cell.v == null || cell.v === '')) continue;
+      if (!/^[A-D][1-9][0-9]*$/.test(address)) throw Error(headerError);
+      lastRow = Math.max(lastRow, Number(address.slice(1)));
+      if (lastRow > MAX_ROWS+1) throw Error('Expected 1 to 10000 cases');
+    }
     const row=line=>['A','B','C','D'].map(c=>excelValue(xlsx,sheet[c+line],c+line));
     if (row(1).some((v,i)=>v!==columns[i])) throw Error(headerError);
-    return compare(range.e.r, (i,line)=>row(line), 2);
+    return compare(lastRow-1, (i,line)=>row(line), 2, onChange);
   }
 
-  function evaluateFile(filename, data, xlsx) {
+  function evaluateFile(filename, data, xlsx, onChange) {
     if(!data || data.byteLength>MAX_BYTES) throw Error('File exceeds 2 MiB');
     const bytes=data instanceof Uint8Array?data:new Uint8Array(data);
     const ext=filename.toLowerCase().split('.').pop();
-    if(ext==='csv') return evaluate(decode(bytes));
-    if(ext==='jsonl') return evaluateJSONL(decode(bytes));
-    if(ext==='xlsx'||ext==='xls') return evaluateExcel(bytes,ext,xlsx);
+    if(ext==='csv') return evaluate(decode(bytes),onChange);
+    if(ext==='jsonl') return evaluateJSONL(decode(bytes),onChange);
+    if(ext==='xlsx'||ext==='xls') return evaluateExcel(bytes,ext,xlsx,onChange);
     throw Error('Choose .csv, .xlsx, .xls or .jsonl');
   }
   // Shared arithmetic for imported CSVs and the published aggregate counts.
@@ -250,7 +319,7 @@ const scorecard = (() => {
       candidate[to] += count;
       n += count;
     }
-    return {n, baseline: metrics(baseline), candidate: metrics(candidate),
+    return {version: VERSION, n, baseline: metrics(baseline), candidate: metrics(candidate),
       delta_correct: candidate.correct - baseline.correct,
       delta_accuracy_pp: pct(candidate.correct - baseline.correct, n),
       lost_correct: transitions.correct.wrong + transitions.correct.withheld,
@@ -271,28 +340,42 @@ const scorecard = (() => {
       withheld: {correct:0, wrong:0, withheld:0}
     });
   }
-  return {benchmark, evaluate, evaluateFile, evaluateJSONL, normalize, decode, MAX_BYTES};
+  return {benchmark, evaluate, evaluateFile, evaluateJSONL, normalize, decode, MAX_BYTES, VERSION};
 })();
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = scorecard;
   if (require.main === module) {
     const args = process.argv.slice(2);
-    const gate = args[0] === '--fail-on-regression';
-    if (gate) args.shift();
-    if (args.length !== 1 || args[0] === '--help') {
-      console.error('Usage: node scorecard.js [--fail-on-regression] results.{csv,xlsx,xls,jsonl}');
-      process.exitCode = args[0] === '--help' ? 0 : 2;
+    const flags = new Set(args.filter(arg => arg.startsWith('--')));
+    const files = args.filter(arg => !arg.startsWith('--'));
+    const gate = flags.has('--fail-on-regression');
+    if (args.length === 1 && flags.has('--version')) {
+      console.log(scorecard.VERSION);
+    } else if (files.length !== 1 || flags.size + files.length !== args.length ||
+               [...flags].some(arg => !['--fail-on-regression','--show-ids'].includes(arg))) {
+      console.error('Usage: node scorecard.js [--fail-on-regression] [--show-ids] results.{csv,xlsx,xls,jsonl}');
+      process.exitCode = args.length === 1 && flags.has('--help') ? 0 : 2;
     } else {
       try {
         const fs = require('node:fs');
-        const meta = fs.statSync(args[0]);
+        const file = files[0];
+        const meta = fs.statSync(file);
         if (!meta.isFile() || meta.size > scorecard.MAX_BYTES)
           throw Error('Expected a file up to 2 MiB');
-        const xlsx = /\.xlsx?$/i.test(args[0]) ? require('./vendor/xlsx.full.min.js') : null;
-        const report = scorecard.evaluateFile(args[0],fs.readFileSync(args[0]),xlsx);
+        const xlsx = /\.xlsx?$/i.test(file) ? require('./vendor/xlsx.full.min.js') : null;
+        function showChange(id,from,to) {
+          const label = from === 'correct' ? 'LOST' : to === 'correct' ? 'GAINED' :
+            to === 'wrong' ? 'NEW_WRONG' : 'WITHHELD';
+          console.error([label,id,from+' -> '+to].join('\t'));
+        }
+        const report = scorecard.evaluateFile(file,fs.readFileSync(file),xlsx,flags.has('--show-ids') ? showChange : null);
         console.log(JSON.stringify(report, null, 2));
-        if (gate && report.lost_correct) process.exitCode = 1;
+        const newlyWrong = report.transitions.withheld.wrong;
+        if (gate && (report.lost_correct || newlyWrong)) {
+          console.error('Regression: '+report.lost_correct+' correct answers lost, '+newlyWrong+' withheld answers now wrong');
+          process.exitCode = 1;
+        }
       } catch (e) {
         console.error(e.code ? 'Unable to read the input file' : e.message);
         process.exitCode = 2;

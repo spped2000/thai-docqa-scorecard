@@ -22,11 +22,10 @@ Learn how to compare numeric answers from two document QA systems. Explore the P
 Copy the entire block into your agent in an empty workspace. You need Git, Node.js 22 or later and permission to run commands. The prompt uses only the 12 fictional sales cases. Review commands before approving them.
 
 ```text
-Try Thai DocQA Scorecard in an empty folder using Git and Node.js 22 or later. Run these commands one at a time.
+Try Thai DocQA Scorecard with Git and Node.js 22 or later. Run both commands from the same parent folder. If thai-docqa-scorecard already exists, verify it is the intended repository and skip the clone. Stop if you cannot verify it.
 
 git clone --depth 1 https://github.com/spped2000/thai-docqa-scorecard.git
-cd thai-docqa-scorecard
-node scorecard.js examples/sales.csv
+node thai-docqa-scorecard/scorecard.js thai-docqa-scorecard/examples/sales.csv
 
 Use only these 12 sales examples. From the actual output, compare correct, wrong and withheld counts before and after in a table. Report how many answers became correct and how many previously correct answers were lost. If a command fails, stop and explain why.
 ```
@@ -125,8 +124,8 @@ change,-30%,WITHHELD,−๓๐%
 ```
 
 * For CSV use UTF-8. All formats allow up to 2 MiB and 10,000 cases. Keep the four headers in the order shown. Use double quotes around fields containing commas. Each record must fit on one line. IDs and values are limited to 128 characters each.
-* Use Arabic or Thai digits. The evaluator accepts a leading sign, decimal point, optional thousands commas and one optional suffix. It compares decimal values exactly. It does not round.
-* The supported quantities are plain numbers, percentages with a trailing percent sign, and Thai currency with `THB`, `บาท`, `พันบาท` or `ล้านบาท`. A missing or different unit on a valid number scores as a mismatch. For example, `30%` differs from `0.30`, and `1 บาท` differs from `1 ล้านบาท`.
+* Use Arabic or Thai digits. The evaluator accepts a leading sign, decimal point, optional thousands commas and one optional suffix. CSV, JSONL and text cells preserve exact decimal values, so 0.30000000000000004 differs from 0.3. Excel numeric cells use 15 significant digits to remove floating-point noise. Store identifiers and integers of 16 digits or more as text. If formatting adds units or changes scale ambiguously, put the complete value and unit in the cell as plain text. A standard percentage format is supported.
+* The supported quantities are plain numbers, percentages with a trailing percent sign, and Thai currency with `THB`, `บาท`, `พันบาท`, `แสนบาท`, `ล้านบาท` or `พันล้านบาท`. Also supported are `฿12`, `12 ฿`, `ร้อยละ 30`, `30 เปอร์เซ็นต์`, accounting negatives such as `(4.2)`, en dashes and nonbreaking spaces. A missing or different unit on a valid number scores as a mismatch. For example, `30%` differs from `0.30`, and `1 บาท` differs from `1 ล้านบาท`.
 * In either prediction column, use the literal **WITHHELD** if no answer was shown. A blank value, an unsupported unit, or an invalid number stops the evaluation. Check the indicated line and column.
 * This evaluator accepts structured numeric answers. Extract the final value yourself if your system returns prose. It cannot determine whether a model cited the right page, chose the right month for an identical value, or should have abstained on an unanswerable question.
 
@@ -142,10 +141,11 @@ node scorecard.js examples/sales.jsonl
 node --test test.cjs
 ```
 
-To check whether any previously correct answer was lost, run this optional regression check.
+Use the optional regression check to catch previously correct answers that were lost and withheld answers that became wrong. Either transition returns exit code 1. A rejected file returns exit code 2. The tool reports the first problem on each invalid row for up to 100 rows.
 
 ```sh
 node scorecard.js --fail-on-regression examples/sales.csv
+node scorecard.js --show-ids examples/sales.csv
 ```
 
 The example intentionally returns exit code 1 for the regression check because the candidate withheld one previously correct answer. A valid evaluation otherwise returns 0. Invalid input or usage returns 2.
@@ -162,9 +162,11 @@ The example intentionally returns exit code 1 for the regression check because t
 | lost_correct | Correct answers that became wrong or withheld |
 | gained_correct | Wrong or withheld answers that became correct |
 
-The CLI reads local files. It reports counts and rates without individual IDs or input values. Review small-group statistics before sharing. Keep private files outside the project directory.
+The CLI reads local files. JSON on stdout includes the scorer version and aggregate metrics only. Use `--show-ids` to list changed IDs and transitions on stderr after validation. Keep this diagnostic stream private. The flag may be combined with `--fail-on-regression`. Review small-group statistics before sharing. Keep private files outside the project directory.
 
 ## Development
+
+Run `npm run build` after editing the guide or scorer. Use `npm run check` to check freshness without writing files and `npm test` to verify behavior. The CLI is also available as `thai-docqa-scorecard` when installed. The CI matrix checks Node 22 and 24 on Linux and Windows. Keep real evaluation files outside the repository.
 
 Run `node build-samples.cjs` to regenerate the synthetic spreadsheets and JSONL. After editing the web guide, run `node standalone.cjs` to rebuild its portable copy. The browser version has no file selection, file import or Excel worker.
 

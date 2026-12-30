@@ -87,7 +87,7 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 .agent-logos[hidden]{display:none}
 .agent-logos li{gap:6px}
 .agent-logos .mono{filter:invert(1)}
-#agent-demo pre{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;padding:12px 0;line-height:1.6}
+#agent-demo pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 0;line-height:1.6}
 #agent-status{color:var(--green);font-size:14px}
 </style>
 </head>
@@ -152,8 +152,8 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 <details><summary data-th="ดูข้อความ JSONL ต้นฉบับ" data-en="Show raw JSONL"></summary><pre id="jsonlines"></pre></details>
 <details><summary data-th="วิธีอ่านตารางและคิดคะแนน" data-en="How the table is scored"></summary>
 <p data-th="ใช้หัวคอลัมน์ id (รหัสไม่ซ้ำ) expected (เฉลย) baseline (รุ่นเดิม) และ candidate (รุ่นใหม่) ตามลำดับ ใส่ WITHHELD สำหรับข้องดตอบ ขนาดไม่เกิน 2 MiB และ 10,000 ข้อ" data-en="Keep four columns in order. Use id for a unique case ID, expected for the reference value, baseline for the earlier answer and candidate for the new answer. Use WITHHELD when no answer was delivered. Limit of 2 MiB and 10,000 rows."></p>
-<p data-th="Excel ใช้ชีตแรกเท่านั้น หัวตารางอยู่ที่ A1 ถึง D1 วางเป็นค่าแทนสูตร ระบุหน่วยเงินในเซลล์เป็นข้อความ เช่น 12 ล้านบาท ใช้เซลล์เปอร์เซ็นต์ได้" data-en="Excel reads only the first sheet. Use A1 to D1 for the headers. Paste values instead of formulas. Put currency units in text such as 12 ล้านบาท. Percentage cells are supported."></p>
-<p data-th="CSV และ JSONL ใช้ UTF-8 สำหรับ JSONL ให้ใส่หนึ่งออบเจ็กต์ต่อบรรทัด ระบุครบสี่ช่อง ใช้ข้อความเมื่อมีหน่วย" data-en="Use UTF-8 for CSV and JSONL. In JSONL, put one object per line with all four fields. Use strings for values with units."></p>
+<p data-th="Excel ใช้ชีตแรกที่มองเห็นได้และหัวตาราง A1 ถึง D1 วางเป็นค่าแทนสูตร ตัวเลขใช้ 15 หลักนัยสำคัญ ใช้เซลล์เปอร์เซ็นต์ได้ ใส่ค่าที่มีหน่วยและจำนวนเต็มตั้งแต่ 16 หลักเป็นข้อความ" data-en="Excel uses the first worksheet, which must be visible, with headers in A1 to D1. Paste values instead of formulas. Numeric cells use 15 significant digits. Percentage cells are supported. Enter amounts with units and integers of 16 or more digits as text."></p>
+<p data-th="CSV และ JSONL ใช้ UTF-8 สำหรับ JSONL ให้ใส่หนึ่งออบเจ็กต์ต่อบรรทัด ใช้เลขไทยหรืออารบิก เปอร์เซ็นต์ หรือเงินไทย เช่น ฿12, 12 แสนบาท, 1.2 พันล้านบาท ค่าข้อความเทียบทศนิยมตามที่ระบุ" data-en="Use UTF-8 for CSV and JSONL. Put one object per line in JSONL. Use Thai or Arabic digits, percentages or Thai currency such as ฿12, 12 แสนบาท or 1.2 พันล้านบาท. Text decimals are compared exactly."></p>
 <p data-th="ความถูกต้องรวมคิดจากทุกข้อ ส่วนความถูกต้องเฉพาะที่ตอบจะตัดข้องดตอบออก ตัววัดนี้เทียบตัวเลขและหน่วย ควรตรวจช่วงเวลาและหน้าอ้างอิงแยกต่างหาก" data-en="Overall accuracy counts all cases. Answered-only accuracy excludes withheld cases. The tool compares numbers and units. Check periods and citations separately."></p>
 </details>
 <section class="howto"><h2 data-th="ลองใช้สคริปต์ในเครื่อง" data-en="Run the scorer locally"></h2>
@@ -163,8 +163,7 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 <p id="agent-paste" data-th="คัดลอกข้อความนี้ไปวางในแชตของเครื่องมือที่คุณใช้ แล้วอนุญาตให้รันคำสั่งในโฟลเดอร์ว่าง" data-en="Paste this prompt into your coding agent and allow it to run commands in an empty folder."></p>
 <p id="agent-shell" hidden data-th="เปิดเทอร์มินัลในโฟลเดอร์ว่าง ใช้ Git และ Node.js 22 ขึ้นไป รันทีละบรรทัด" data-en="Open a terminal in an empty folder. Run each line with Git and Node.js 22 or later."></p>
 <pre><code id="agent-text"></code><code id="terminal-text" hidden>git clone --depth 1 https://github.com/spped2000/thai-docqa-scorecard.git
-cd thai-docqa-scorecard
-node scorecard.js examples/sales.csv</code></pre>
+node thai-docqa-scorecard/scorecard.js thai-docqa-scorecard/examples/sales.csv</code></pre>
 <button id="agent-copy"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><rect x="6" y="6" width="9" height="9" rx="2"/><path d="M10 4V3q0-2-2-2H3Q1 1 1 3v5q0 2 2 2h1"/></svg><span id="agent-copy-label"></span></button>
 <span id="agent-status" role="status"></span>
 </div>
@@ -173,7 +172,7 @@ node scorecard.js examples/sales.csv</code></pre>
 <footer><span data-th="เปรียบเทียบผลของคุณเองในเครื่องด้วยคำสั่งด้านบน · ไฟล์ JSON มีเฉพาะสถิติรวม" data-en="Score your own results locally using the command above. JSON exports contain aggregate statistics only."></span> · <a href="https://github.com/spped2000/thai-docqa-scorecard" rel="noreferrer noopener" target="_blank" data-th="ชอบเครื่องมือนี้ไหม? ฝากกด ★ Star บน GitHub ↗" data-en="Found this useful? Give it a ★ Star on GitHub ↗">★ Star on GitHub ↗</a></footer>
 <noscript>Enable JavaScript to run the local evaluator.</noscript>
 </main>
-<script src="scorecard.js?v=errornote1"></script>
-<script src="ui.js?v=errornote1"></script>
+<script src="scorecard.js?v=0.1.0"></script>
+<script src="ui.js?v=0.1.0"></script>
 </body>
 </html>

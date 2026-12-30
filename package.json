@@ -1,0 +1,16 @@
+{
+  "name": "thai-docqa-scorecard",
+  "version": "0.1.0",
+  "description": "Compare paired numeric answers using Thai and Arabic digits, units and abstentions.",
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "scorecard.js",
+  "engines": { "node": ">=22" },
+  "bin": { "thai-docqa-scorecard": "scorecard.js" },
+  "scripts": {
+    "build": "node standalone.cjs",
+    "check": "node standalone.cjs --check",
+    "test": "node --test test.cjs"
+  },
+  "files": ["scorecard.js", "vendor/", "README.th.md", "DATA.md", "docs/", "examples/", "scorecard-offline.html"]
+}

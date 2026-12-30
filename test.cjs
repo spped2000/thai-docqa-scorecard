@@ -173,17 +173,16 @@ test('published guides expose built-in data only and require no file reader',()=
     if(name.endsWith('.html')) {
       assert.match(text,/worker-src 'none'/);
       assert.match(text,/connect-src 'none'/);
-      assert.match(text,/node scorecard.js examples\/sales.csv/);
+      assert.match(text,/node thai-docqa-scorecard\/scorecard\.js thai-docqa-scorecard\/examples\/sales\.csv/);
       assert.equal((text.match(/data-file="/g)||[]).length,4);
     }
   }
 });
 
-test('both language guides offer the same three terminal commands using only public examples', () => {
+test('both language guides offer the same shell-independent commands using only public examples', () => {
   const commands = [
     'git clone --depth 1 https://github.com/spped2000/thai-docqa-scorecard.git',
-    'cd thai-docqa-scorecard',
-    'node scorecard.js examples/sales.csv',
+    'node thai-docqa-scorecard/scorecard.js thai-docqa-scorecard/examples/sales.csv',
   ].join('\n');
   for (const file of ['README.md', 'README.th.md']) {
     const md = fs.readFileSync(path.join(__dirname, file), 'utf8');
@@ -196,6 +195,10 @@ test('both language guides offer the same three terminal commands using only pub
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   assert.ok(html.includes('<code id="terminal-text" hidden>' + commands + '</code>'));
 });
+test('the offline guide matches the current sources',()=>{
+  const r=spawnSync(process.execPath,['standalone.cjs','--check'],{cwd:__dirname,encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr);
+});
 test('the four agent icons are local and are embedded with their license offline', () => {
   const html = fs.readFileSync(path.join(__dirname, 'scorecard-offline.html'), 'utf8');
   for (const name of ['claude-code', 'codex', 'qwen-code', 'opencode']) {
@@ -204,4 +207,158 @@ test('the four agent icons are local and are embedded with their license offline
   }
   assert.ok(html.includes('Copyright (c) 2023 LobeHub'));
   assert.doesNotMatch(html, /src="docs\/agents\//);
+});
+
+test('Excel: a displayed unit is never dropped and computed values keep their score',()=>{
+  for(const ext of ['xlsx','xls']){
+    const unit=toBook(ext,[['a',8.4,8.4,8.4]],s=>{s.B2.z=s.C2.z='0.0" ล้านบาท"';s.D2.z='0.0" พันบาท"';});
+    assert.throws(()=>parse(ext,unit),/shows a unit/);
+    const computed=toBook(ext,[['a','-30%',8.4/12-1,'-30%'],['b','3.6',12-8.4,'3.6'],['c','0.3',0.1+0.2,'0.3']],s=>{s.C2.z='0%';});
+    assert.equal(parse(ext,computed).baseline.correct,3);
+    const plain=toBook(ext,[['a','8.4',8.4,'8.4']],s=>{s.C2.z='[$-th-TH]0.0';});
+    assert.equal(parse(ext,plain).baseline.correct,1);
+  }
+});
+test('the regression gate stops lost answers and newly delivered wrong answers',t=>{
+  const file=temporaryFile(t, 'gate.csv');
+  for(const [row,status] of [['a,1,1,2',1],['a,1,WITHHELD,2',1],['a,1,2,1',0],['a,1,2,WITHHELD',0]]){
+    fs.writeFileSync(file,header+row+'\n');
+    assert.equal(run('--fail-on-regression',file).status,status,row);
+  }
+});
+test('every invalid row is reported in one run',()=>{
+  assert.throws(()=>evaluate(header+'a,1,x,1\nb,1,1,1\nc,1,1,y'),e=>/line 2/.test(e.message)&&/line 4/.test(e.message));
+});
+
+function temporaryFile(t, name) {
+  const folder=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'docqa-'));
+  t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));
+  return path.join(folder,name);
+}
+
+test('Thai monetary units, language, accounting notation and spacing',()=>{
+  for (const [input,expected] of [
+    ['฿12','12 บาท'],['12 ฿','12 บาท'],['ร้อยละ 30','30%'],['๓๐ เปอร์เซ็นต์','30%'],
+    ['12 แสนบาท','1200000 บาท'],['1.2 พันล้านบาท','1200000000 บาท'],
+    ['(4.2)','-4.2'],['(฿๑๒)','-12 THB'],['–30%','-30%'],['12\u00a0ล้านบาท','12000000 บาท'],
+  ]) assert.equal(normalize(input),normalize(expected),input);
+  for (const invalid of ['12 ล้าน','(-4)','ร้อยละ 30%','฿12 บาท','฿฿12','30% บาท','100 THB%'])
+    assert.throws(()=>normalize(invalid),undefined,invalid);
+});
+
+for(const ext of ['xlsx','xls']){
+  test(ext+' reads the selected format section, including Thai percentages',()=>{
+    for(const [value,z,expected] of [[0.3,'0.0;0%','0.3'],[-0.3,'0.0;0%','-30%'],
+      [0,'0.0;0%;0%','0%'],[0.5,'t0%','50%'],[0.123456789012,'General','0.123456789012']]){
+      const book=toBook(ext,[['x',expected,expected,value]],s=>{s.D2.z=z;});
+      assert.equal(parse(ext,book).candidate.correct,1,z);
+    }
+  });
+  test(ext+' rejects hidden scales, literal units on text and large integers',()=>{
+    for(const [value,z]of [['8.4','0;0;0;@" พันบาท"'],['8.4','@" ล้านบาท"'],
+      [12,'0" THB"'],[12,'0"%"'],[12,'0,'],[12,'0%%'],[1000000000000000,'General']]){
+      assert.throws(()=>parse(ext,toBook(ext,[['a','8.4','8.4',value]],s=>{s.D2.z=z;})),/D2/,z);
+    }
+  });
+}
+test('worksheet dimensions cannot hide a row or create a formatted phantom row',()=>{
+  const bytes=toBook('xlsx',[['a',10,10,10],['b',5,5,4]]);
+  for(const shrink of [true,false]){
+    const archive=XLSX.CFB.read(bytes,{type:'buffer'});
+    const xml=XLSX.CFB.find(archive,'sheet1.xml');
+    const content=Buffer.from(xml.content).toString('utf8');
+    const modified=shrink ? content.replace('A1:D3','A1:D2') :
+      content.replace('A1:D3','A1:D11000').replace('</sheetData>','<row r="11000"><c r="A11000" s="0"/></row></sheetData>');
+    assert.notEqual(content,modified);
+    xml.content=Buffer.from(modified);
+    xml.size=xml.content.length;
+    const out=parse('xlsx',XLSX.CFB.write(archive,{type:'buffer',fileType:'zip'}));
+    assert.equal(out.n,2);assert.equal(out.candidate.wrong,1);
+  }
+});
+test('up to 100 invalid rows reported, no raw answers or case IDs',()=>{
+  assert.throws(()=>evaluate(header+Array.from({length:105},(_,n)=>'id'+n+',1,secret,1').join('\n')),e=>{
+    assert.equal(e.message.split('\n').length,101);
+    assert.match(e.message,/line 101\nStopped after 100 problems/);
+    assert.doesNotMatch(e.message,/secret|id0|line 102/);
+    return true;
+  });
+});
+test('JSONL numeric decimals remain exact, without spreadsheet rounding',()=>{
+  const r=evaluateJSONL('{"id":1,"expected":0.3,"baseline":0.30000000000000004,"candidate":0.3}');
+  assert.equal(r.baseline.wrong,1);assert.equal(r.candidate.correct,1);
+});
+test('IDs are opt-in, never enter JSON, and are suppressed if validation fails',t=>{
+  for(const ext of ['csv','jsonl','xls','xlsx']){
+    const f='examples/sales.'+ext,plain=run(f),detailed=run('--show-ids',f);
+    assert.equal(plain.status,0); assert.equal(detailed.status,0);
+    assert.equal(plain.stderr,'');assert.equal(detailed.stdout,plain.stdout);
+    assert.match(detailed.stderr,/LOST\tmargin\tcorrect -> withheld/);
+    assert.equal(detailed.stderr.match(/^GAINED\t/gm).length,3);
+    assert.doesNotMatch(plain.stdout,/margin|sales-feb/);
+  }
+  const f=temporaryFile(t,'errors.csv');
+  fs.writeFileSync(f,header+'alpha,1,WITHHELD,2\nbeta,1,secret,1\n');
+  const failed=run('--show-ids',f);
+  assert.equal(failed.status,2);assert.equal(failed.stdout,'');
+  assert.doesNotMatch(failed.stderr,/alpha|secret|beta/);
+  fs.writeFileSync(f,header+'alpha,1,WITHHELD,2\n');
+  const r=run('--fail-on-regression','--show-ids',f);
+  assert.equal(r.status,1);assert.match(r.stderr,/NEW_WRONG\talpha/);assert.match(r.stderr,/1 withheld answers now wrong/);
+});
+test('the package, CLI, sample report and browser have the same version',()=>{
+  const version=require('./package.json').version;
+  assert.equal(require('./scorecard.js').benchmark().version,version);
+  assert.equal(run('--version').stdout.trim(),version);
+  assert.deepEqual(evaluate(sample),require('./examples/results.json'));
+});
+test('only intended public paths are tracked',t=>{
+  const listing=spawnSync('git',['ls-files','-z'],{cwd:__dirname,encoding:'utf8'});
+  if(listing.status!==0) {
+    if (!process.env.GITHUB_ACTIONS) return t.skip('Git checkout required for the tracked-files check');
+    assert.fail('Cannot list tracked files');
+  }
+  const top=new Set(['.gitignore','.gitattributes','.github/workflows/test.yml','LICENSE','README.md','README.th.md','DATA.md',
+    'package.json','package-lock.json','build-samples.cjs','standalone.cjs','test.cjs','scorecard.js','index.html','ui.js','scorecard-offline.html']);
+  for(const f of listing.stdout.split('\0').filter(Boolean)){
+    if(top.has(f))continue;
+    assert.match(f,/^(?:vendor\/(?:LICENSE|NOTICE\.md|xlsx\.full\.min\.js)|docs\/(?:(?:example|agicafet-labs|impact-en|impact-th)\.png|premize\.webp|agents\/(?:LICENSE|NOTICE\.md|(?:qwen-code|codex|opencode|claude-code)\.svg))|examples\/(?:(?:sales|stock|rates|revenue)\.(?:csv|xlsx|xls|jsonl|png)|results\.json))$/);
+  }
+});
+
+test('offline build pins scripts once and the check does not overwrite stale output',t=>{
+  const html=temporaryFile(t,'index.html');
+  const dir=path.dirname(html);
+  for (const name of ['examples','docs','standalone.cjs','index.html','ui.js','scorecard.js'])
+    fs.cpSync(path.join(__dirname,name),path.join(dir,name),{recursive:true});
+  const build=(...args)=>spawnSync(process.execPath,['standalone.cjs',...args],{cwd:dir,encoding:'utf8'});
+  const original=fs.readFileSync(html,'utf8');
+  fs.writeFileSync(html,original.replaceAll('?v=0.1.0','?v=next-release.2'));
+  assert.equal(build().status,0);
+  const output=path.join(dir,'scorecard-offline.html');
+  const generated=fs.readFileSync(output,'utf8');
+  assert.doesNotMatch(generated,/<script\b[^>]*src=/i);
+  assert.equal(build('--check').status,0);
+  fs.appendFileSync(html,'\n<!-- change -->');
+  assert.equal(build('--check').status,1);
+  assert.equal(fs.readFileSync(output,'utf8'),generated);
+  fs.writeFileSync(html,original.replace('src="scorecard.js','src="missing.js'));
+  assert.equal(build().status,1);
+  assert.equal(fs.readFileSync(output,'utf8'),generated);
+  fs.writeFileSync(html,original+'<script src="ui.js"></script>');
+  assert.equal(build().status,1);
+});
+
+test('public example works with independent working directories and clean stdout',t=>{
+  const parent=path.dirname(temporaryFile(t,'unused'));
+  const checkout=path.join(parent,'thai-docqa-scorecard');
+  fs.mkdirSync(checkout);
+  for (const name of ['examples','scorecard.js'])
+    fs.cpSync(path.join(__dirname,name),path.join(checkout,name),{recursive:true});
+  const prompt=fs.readFileSync(path.join(__dirname,'README.md'),'utf8').split('```text\n')[1].split('\n```')[0];
+  const [program,script,example]=prompt.split('\n\n')[1].split('\n')[1].split(' ');
+  assert.equal(program,'node');
+  const run=spawnSync(process.execPath,[script,example],{cwd:parent,encoding:'utf8'});
+  assert.equal(run.status,0,run.stderr);
+  assert.deepEqual(JSON.parse(run.stdout),require('./examples/results.json'));
 });
