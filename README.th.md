@@ -13,12 +13,19 @@
 
 **[อ่านบทความบน AGICAFET Blog](https://agicafet.com/th/blog/right-page-wrong-sales-figures)** · [English](README.md) · [โค้ดให้คะแนน](scorecard.js) · [CSV ตัวอย่าง](examples/sales.csv) · [ผลลัพธ์ตัวอย่าง](examples/results.json)
 
+> ถ้าเครื่องมือนี้ช่วยงานคุณได้ ฝากกด **★ Star** ที่ด้านบนของหน้าโครงการบน GitHub ให้ทีมด้วยนะครับ
+
 ## อยากลองเองไหม?
 
-[ดาวน์โหลด ZIP](https://github.com/spped2000/thai-docqa-scorecard/archive/refs/heads/main.zip) แล้วแตกไฟล์ เลือกลองได้สองวิธี
+ใช้ Git โคลนโครงการแล้วเข้าไปในโฟลเดอร์โครงการ
+
+```sh
+git clone https://github.com/spped2000/thai-docqa-scorecard.git
+cd thai-docqa-scorecard
+```
 
 - **เปิดในเบราว์เซอร์** เปิดไฟล์ `scorecard-offline.html` แล้วเลือก **ตัวอย่าง · 12 ข้อ** เพื่อดูผลของชุดยอดขายสมมติ เลือก **PreMize · 153 ข้อ** เพื่อกลับไปดูผลรวมงานวิจัย คู่มือนี้ใช้เฉพาะข้อมูลที่เตรียมไว้
-- **รันในเทอร์มินัล** เปิดโฟลเดอร์ที่แตกไฟล์แล้วรันคำสั่งด้านล่างด้วย Node.js 22 ขึ้นไป ใช้ได้เลยโดยไม่ต้องติดตั้งแพ็กเกจเพิ่มหรือใช้ API Key
+- **รันในเทอร์มินัล** รันคำสั่งด้านล่างด้วย Node.js 22 ขึ้นไป ใช้ได้เลยโดยไม่ต้องติดตั้งแพ็กเกจเพิ่มหรือใช้ API Key
 
 ```sh
 node scorecard.js examples/sales.csv
@@ -79,7 +86,7 @@ node scorecard.js examples/sales.csv
 
 ## เทียบผลของคุณเองในเครื่อง
 
-[ดาวน์โหลดโครงการ](https://github.com/spped2000/thai-docqa-scorecard/archive/refs/heads/main.zip) แล้วแตกไฟล์ เปิดเทอร์มินัลในโฟลเดอร์โครงการ ใช้ Node.js 22 ขึ้นไป ไม่ต้องติดตั้งแพ็กเกจเพิ่ม ไม่ต้องใช้ GPU หรือ API Key
+เปิดเทอร์มินัลในโฟลเดอร์โครงการ ใช้ Node.js 22 ขึ้นไป ไม่ต้องติดตั้งแพ็กเกจเพิ่ม ไม่ต้องใช้ GPU หรือ API Key
 
 ```sh
 node scorecard.js examples/sales.xlsx

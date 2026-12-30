@@ -148,11 +148,11 @@ button[aria-pressed=true]{color:#0b1504;background:var(--green);border-color:var
 <p data-th="ความถูกต้องรวมคิดจากทุกข้อ ส่วนความถูกต้องเฉพาะที่ตอบจะตัดข้องดตอบออก ตัววัดนี้เทียบตัวเลขและหน่วย ควรตรวจช่วงเวลาและหน้าอ้างอิงแยกต่างหาก" data-en="Overall accuracy counts all cases. Answered-only accuracy excludes withheld cases. The tool compares numbers and units. Check periods and citations separately."></p>
 </details>
 <section class="howto"><h2 data-th="ลองใช้สคริปต์ในเครื่อง" data-en="Run the scorer locally"></h2>
-<p data-th="ดาวน์โหลดโครงการจาก GitHub แตกไฟล์ แล้วเปิดเทอร์มินัลในโฟลเดอร์นั้น ใช้ Node.js 22 ขึ้นไป รันคำสั่งนี้เพื่อเทียบคำตอบสมมติ 12 ข้อ" data-en="Download the project from GitHub, extract it and open a terminal in its folder. With Node.js 22 or later, run this command to score 12 synthetic cases."></p>
+<p data-th="โคลนโครงการจาก GitHub แล้วเปิดเทอร์มินัลในโฟลเดอร์โครงการ ใช้ Node.js 22 ขึ้นไป รันคำสั่งนี้เพื่อเทียบคำตอบสมมติ 12 ข้อ" data-en="Clone the project from GitHub and open a terminal in the project folder. With Node.js 22 or later, run this command to score 12 synthetic cases."></p>
 <pre><code>node scorecard.js examples/sales.csv</code></pre>
 <p data-th="เปลี่ยนชื่อไฟล์เป็นผลทดสอบของคุณที่มี id, expected, baseline, candidate ได้ สคริปต์อ่าน CSV, Excel และ JSONL ในเครื่อง" data-en="Replace the path with your own CSV, Excel or JSONL results containing id, expected, baseline and candidate. Processing stays on your computer."></p>
 <a id="guide" target="_blank" rel="noreferrer" data-th="ดูวิธีใช้ใน GitHub ↗" data-en="Read the GitHub guide ↗"></a></section></section>
-<footer><span data-th="เปรียบเทียบผลของคุณเองในเครื่องด้วยคำสั่งด้านบน · ไฟล์ JSON มีเฉพาะสถิติรวม" data-en="Score your own results locally using the command above. JSON exports contain aggregate statistics only."></span> · <a href="https://github.com/spped2000/thai-docqa-scorecard" rel="noreferrer noopener" target="_blank">GitHub ↗</a></footer>
+<footer><span data-th="เปรียบเทียบผลของคุณเองในเครื่องด้วยคำสั่งด้านบน · ไฟล์ JSON มีเฉพาะสถิติรวม" data-en="Score your own results locally using the command above. JSON exports contain aggregate statistics only."></span> · <a href="https://github.com/spped2000/thai-docqa-scorecard" rel="noreferrer noopener" target="_blank" data-th="ชอบเครื่องมือนี้ไหม? ฝากกด ★ Star บน GitHub ↗" data-en="Found this useful? Give it a ★ Star on GitHub ↗">★ Star on GitHub ↗</a></footer>
 <noscript>Enable JavaScript to run the local evaluator.</noscript>
 </main>
 <script>/*

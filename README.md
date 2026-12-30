@@ -13,12 +13,19 @@ Learn how to compare numeric answers from two document QA systems. Explore the P
 
 **[Read the study on the AGICAFET Blog](https://agicafet.com/blog/right-page-wrong-sales-figures)** · [ภาษาไทย](README.th.md) · [Scoring code](scorecard.js) · [Sample CSV](examples/sales.csv) · [Example output](examples/results.json)
 
+> If the scorecard helped you catch an error, please give this project a **★ Star** on GitHub.
+
 ## Try it locally
 
-[Download the ZIP](https://github.com/spped2000/thai-docqa-scorecard/archive/refs/heads/main.zip) and extract it. Choose how you want to explore the sample.
+Clone the repository with Git, then open the project folder.
 
-- **In a browser** open `scorecard-offline.html` from the extracted folder and choose **English**. Select **Sample · 12 cases**. You can switch back to **PreMize · 153 cases** to see the study totals. The guide uses built-in data only.
-- **In a terminal** open the extracted folder and run the following command with Node.js 22 or later. It needs no API key or extra packages.
+```sh
+git clone https://github.com/spped2000/thai-docqa-scorecard.git
+cd thai-docqa-scorecard
+```
+
+- **In a browser** open `scorecard-offline.html` in the project folder and choose **English**. Select **Sample · 12 cases**. You can switch back to **PreMize · 153 cases** to see the study totals. The guide uses built-in data only.
+- **In a terminal** run the following command with Node.js 22 or later. It needs no API key or extra packages.
 
 ```sh
 node scorecard.js examples/sales.csv
@@ -109,7 +116,7 @@ change,-30%,WITHHELD,−๓๐%
 
 ## Run from the command line
 
-[Download the project](https://github.com/spped2000/thai-docqa-scorecard/archive/refs/heads/main.zip), extract it and open a terminal in the project folder. Use Node.js 22 or later. No package installation, model or API key is needed. To save a report, replace the sample path with your results and redirect the output to a new file, for example `node scorecard.js my-results.xlsx > report.json`.
+Run the following commands in the project folder with Node.js 22 or later. No package installation, model or API key is needed. To save a report, replace the sample path with your results and redirect the output to a new file, for example `node scorecard.js my-results.xlsx > report.json`.
 
 ```sh
 node scorecard.js examples/sales.csv
